@@ -126,8 +126,13 @@ function medPhotos(active,brands){const t=((active||"")+" "+(brands||"")).toLowe
  const hit=MEDS.filter(m=>t.includes(m.active_ingredient.toLowerCase().split(/[+ ]/)[0])||t.includes(m.brand.toLowerCase().split(' ')[0]));
  if(!hit.length)return '<p>এই ওষুধের প্যাকেটের ছবি এখনো যোগ হয়নি — কেনার আগে কোম্পানির নাম, সিল ও রেজিস্ট্রেশন নম্বর মিলিয়ে নিন।</p>';
  return '<div class="medgrid">'+hit.slice(0,4).map(m=>`<div class="med"><img src="meds/${m.file}" alt="${m.brand}"><b>${m.name_bn} (${m.brand})</b><small>${m.company}<br>${m.active_ingredient}</small></div>`).join("")+'</div>'}
-function show(id){['home','diag','medsearch','help','about'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));window.scrollTo(0,0)}
+let curSec='home';
+function show(id,push=true){['home','diag','medsearch','help','about'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));window.scrollTo(0,0);
+ if(push&&id!==curSec)history.pushState({sec:id},'', '#'+id);
+ curSec=id}
+window.addEventListener('popstate',e=>{show((e.state&&e.state.sec)||'home',false)});
+history.replaceState({sec:'home'},'','#home');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
 
 const BN_M=["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"];
