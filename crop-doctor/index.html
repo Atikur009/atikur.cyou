@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ফসলের ডাক্তার</title>
+<style>
+*{box-sizing:border-box;font-family:'Hind Siliguri',system-ui,sans-serif}
+body{margin:0;background:linear-gradient(180deg,#e8f6ec,#f7fbf7);color:#17301f}
+header{background:linear-gradient(145deg,#0a6b32,#084d24);color:#fff;padding:22px 18px 26px;border-radius:0 0 28px 28px;box-shadow:0 10px 24px rgba(8,77,36,.35)}
+h1{margin:0;font-size:32px} .greet{font-size:20px;font-weight:700;margin-top:6px}
+.date{opacity:.92;font-size:15px;margin-top:4px}
+main{padding:16px;max-width:760px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px}
+.crop{background:#fff;border:0;border-radius:20px;padding:18px 8px;cursor:pointer;
+ box-shadow:0 6px 0 #cfe6d6,0 12px 20px rgba(0,0,0,.12);font-size:18px;font-weight:700;color:#0a5a2c}
+.crop:active{transform:translateY(4px);box-shadow:0 2px 0 #cfe6d6}
+.crop span{display:block;font-size:34px;margin-bottom:6px}
+.card{background:#fff;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 8px 0 #d9ecdf,0 14px 24px rgba(0,0,0,.10)}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:18px;background:linear-gradient(145deg,#12a150,#0a6b32);
+ color:#fff;font-size:19px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 #06401e;margin:10px 0}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #06401e}
+.btn.alt{background:linear-gradient(145deg,#f59e0b,#d97706);box-shadow:0 6px 0 #92400e}
+input[type=number]{width:100%;padding:14px;font-size:18px;border:2px solid #bfe0cc;border-radius:14px}
+img.preview{width:100%;border-radius:18px;margin:10px 0}
+.badge{display:inline-block;padding:5px 14px;border-radius:999px;color:#fff;font-weight:800}
+.warn{background:#fee2e2;border:2px solid #ef4444;color:#991b1b;padding:14px;border-radius:16px;font-weight:700}
+nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;
+ box-shadow:0 12px 28px rgba(0,0,0,.22);display:flex;gap:4px;padding:8px;z-index:9}
+nav button{border:0;background:transparent;font-size:16px;font-weight:800;padding:10px 16px;border-radius:999px;color:#0a5a2c;cursor:pointer}
+nav button.on{background:#0a6b32;color:#fff}
+.hidden{display:none} .big{font-size:24px;font-weight:800}
+a{color:#0a6b32;font-weight:800}
+</style></head><body>
+<header><h1>🌾 ফসলের ডাক্তার</h1>
+<div class="greet" id="greet"></div><div class="date" id="date"></div></header>
+<main>
+<section id="home"><h2>আপনার ফসল সিলেক্ট করুন</h2><div class="grid" id="crops"></div></section>
+
+<section id="diag" class="hidden"><div class="card">
+<div class="big" id="cropName"></div>
+<p>রোগা পাতার পরিষ্কার ছবি দিন। ফসল তুলতে আর কতদিন বাকি, লিখুন।</p>
+<input type="number" id="days" placeholder="ফসল তুলতে বাকি দিন (যেমন 14)">
+<label class="btn">📷 ছবি তুলুন / গ্যালারি থেকে দিন
+<input type="file" id="photo" accept="image/*" class="hidden"></label>
+<img id="preview" class="preview hidden">
+<button class="btn alt" id="go">রোগ পরীক্ষা করুন</button>
+<div id="result"></div>
+</div></section>
+
+<section id="help" class="hidden"><div class="card"><h2>জরুরি কৃষি সেবা</h2>
+<p>🌱 কৃষি কল সেন্টার: <a href="tel:16123">১৬১২৩</a></p>
+<p>🐄 প্রাণিসম্পদ: <a href="tel:16358">১৬৩৫৮</a></p>
+<p>🌪️ দুর্যোগ: <a href="tel:1090">১০৯০</a></p>
+<p>☎️ জাতীয় সেবা: <a href="tel:333">৩৩৩</a> · জরুরি: <a href="tel:999">৯৯৯</a></p>
+<p>ইউনিয়ন উপ-সহকারী কৃষি কর্মকর্তার নম্বর যাচাই করে ধাপে ধাপে যোগ করা হচ্ছে। ভুল নম্বর এড়াতে এখন ১৬১২৩-এ কল করুন।</p>
+</div></section>
+
+<section id="about" class="hidden"><div class="card" style="text-align:center">
+<img src="owner.jpg" style="width:150px;height:150px;object-fit:cover;border-radius:50%;box-shadow:0 10px 20px rgba(0,0,0,.25)">
+<h2>আতিকুর রহমান</h2>
+<p>ডিজিটাল মার্কেটার ও ডিজাইনার। কৃষকের জন্য প্রযুক্তি সহজ করতেই ফসলের ডাক্তার।</p>
+<p><a href="tel:+8801723502619">কল করুন</a> · <a href="https://wa.me/8801723502619">WhatsApp</a></p>
+<p><a href="https://atikur.cyou">atikur.cyou</a></p></div></section>
+<div style="height:90px"></div>
+</main>
+<nav>
+<button data-s="home" class="on">🏠 হোম</button>
+<button data-s="help">☎️ কৃষি সেবা</button>
+<button data-s="about">ℹ️ আরো জানুন</button>
+</nav>
+<script>
+// === CONFIG: backend API address (single value to change) ===
+const API_BASE = "https://fosoler-daktar-api.vercel.app";
+const CROPS=["ধান","গম","ভুট্টা","শিম","বরবটি","মসুর ডাল","মুগ ডাল","ছোলা","সরিষা","সয়াবিন","চিনাবাদাম","তিল","আলু","পেঁয়াজ","রসুন","মরিচ","টমেটো","বেগুন","ঢেঁড়স","লাউ","কুমড়া","শসা","করলা","ঝিঙা","পটল","ফুলকপি","বাঁধাকপি","গাজর","মূলা","লাল শাক","পালং শাক","পুঁই শাক","কলমি শাক","আদা","হলুদ","ধনিয়া","জিরা","আম","কলা","পেঁপে","লিচু","কাঁঠাল","পেয়ারা","লেবু","কমলা","আনারস","তরমুজ","পাট","আখ","তুলা","চা"];
+const ICONS=["🌾","🌿","🌽","🫘","🥒","🍲","🌱","🫘","🌼","🌱","🥜","🌾","🥔","🧅","🧄","🌶️","🍅","🍆","🌿","🎃","🎃","🥒","🥒","🥒","🥒","🥦","🥬","🥕","🌱","🥬","🥬","🥬","🥬","🫚","🌿","🌿","🌿","🥭","🍌","🍈","🍒","🍈","🍐","🍋","🍊","🍍","🍉","🌿","🎋","☁️","🍵"];
+let crop="";
+const grid=document.getElementById('crops');
+CROPS.forEach((c,i)=>{const b=document.createElement('button');b.className='crop';
+ b.innerHTML=`<span>${ICONS[i]||"🌱"}</span>${c}`;
+ b.onclick=()=>{crop=c;document.getElementById('cropName').textContent=c+" — রোগ পরীক্ষা";show('diag')};
+ grid.appendChild(b)});
+function show(id){['home','diag','help','about'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+
+const BN_M=["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"];
+const SEASON=["গ্রীষ্ম","গ্রীষ্ম","বর্ষা","বর্ষা","শরৎ","শরৎ","হেমন্ত","হেমন্ত","শীত","শীত","বসন্ত","বসন্ত"];
+function bnDate(d){ // revised BD calendar approx: 1 Boishakh = 14 Apr
+ const y=d.getFullYear();let start=new Date(y,3,14);let by=y-593;
+ if(d<start){start=new Date(y-1,3,14);by=y-594}
+ const lens=[31,31,31,31,31,30,30,30,30,30,30,((by%4===2)?31:30)];
+ let diff=Math.floor((d-start)/86400000),m=0;
+ while(diff>=lens[m]){diff-=lens[m];m++}
+ return {day:diff+1,month:BN_M[m],year:by,season:SEASON[m]}}
+function tick(){const d=new Date(),h=d.getHours();
+ document.getElementById('greet').textContent=h<12?"শুভ সকাল":h<16?"শুভ দুপুর":h<19?"শুভ বিকেল":"শুভ সন্ধ্যা";
+ const b=bnDate(d),bn=n=>String(n).replace(/\d/g,x=>"০১২৩৪৫৬৭৮৯"[x]);
+ document.getElementById('date').textContent=
+  `${bn(b.day)} ${b.month} ${bn(b.year)} (${b.season}) · ${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${d.toLocaleTimeString('en-GB')}`+
+  (d.getDay()===5?" · আজ জুমার দিন, সবাই নামাজ পড়ুন":"")}
+tick();setInterval(tick,1000);
+
+let imgB64="";
+document.getElementById('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;
+ const im=new Image();im.onload=()=>{const c=document.createElement('canvas');
+  const s=Math.min(1,900/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  imgB64=c.toDataURL('image/jpeg',.75).split(',')[1];
+  const p=document.getElementById('preview');p.src="data:image/jpeg;base64,"+imgB64;p.classList.remove('hidden')};
+ im.src=URL.createObjectURL(f)};
+
+document.getElementById('go').onclick=async()=>{
+ const R=document.getElementById('result');
+ if(!imgB64){R.innerHTML='<p class="warn">আগে ছবি দিন।</p>';return}
+ R.innerHTML='<p>পরীক্ষা চলছে…</p>';
+ try{
+  const r=await fetch(API_BASE+"/api/diagnose",{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({crop,image:imgB64,days:+document.getElementById('days').value||null})});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||"সার্ভার সমস্যা");
+  const conf={"নিশ্চিত":"#16a34a","সম্ভাব্য":"#d97706","অনিশ্চিত":"#dc2626"}[d.confidence]||"#555";
+  let h=`<h3>${d.disease}</h3><span class="badge" style="background:${conf}">${d.confidence}</span>
+   <p>${d.cause||""}</p><h4>🌿 আগে প্রাকৃতিক উপায়</h4><ol>${(d.natural||[]).map(x=>`<li>${x}</li>`).join("")}</ol>`;
+  if(d.confidence==="অনিশ্চিত"||!d.chemical){
+   h+='<p class="warn">রোগ নিশ্চিত নয় — ওষুধের পরামর্শ দেওয়া হলো না। পাতার কাছ থেকে পরিষ্কার ছবি আবার দিন, অথবা ১৬১২৩-এ কল করুন।</p>';
+  }else{
+   h+=`<button class="btn alt" onclick="document.getElementById('chem').classList.remove('hidden');this.remove()">প্রাকৃতিক উপায়ে কাজ হয়নি</button>
+   <div id="chem" class="hidden"><h4>🧪 রাসায়নিক উপায়</h4>
+   <p><b>মূল উপাদান:</b> ${d.chemical.active}<br><b>বাজারের নাম:</b> ${d.chemical.brands}<br>
+   <b>মাত্রা:</b> ${d.chemical.dose}<br><b>অপেক্ষাকাল:</b> ফসল তোলার অন্তত ${d.chemical.phi_days} দিন আগে শেষ স্প্রে</p>
+   <p>কেনার আগে প্যাকেটের কোম্পানির নাম, সিল ও রেজিস্ট্রেশন নম্বর মিলিয়ে নিন — নকল ওষুধ থেকে সাবধান। লেবেলের নির্দেশই শেষ কথা।</p></div>`;
+   const days=+document.getElementById('days').value;
+   if(days&&days<d.chemical.phi_days)h+=`<p class="warn">⚠️ ফসল তুলতে বাকি ${days} দিন, কিন্তু এই ওষুধের অপেক্ষাকাল ${d.chemical.phi_days} দিন — এখন এই ওষুধ স্প্রে করবেন না।</p>`;
+  }
+  R.innerHTML=h;
+ }catch(e){R.innerHTML=`<p class="warn">দুঃখিত, পরীক্ষা করা গেল না (${e.message})। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ১৬১২৩-এ কল করুন।</p>`}
+};
+</script></body></html>
