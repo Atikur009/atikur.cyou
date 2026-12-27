@@ -237,7 +237,7 @@ document.getElementById('go').onclick=async()=>{
    if(days&&days<d.chemical.phi_days)h+=`<p class="warn">⚠️ ফসল তুলতে বাকি ${days} দিন, কিন্তু এই ওষুধের অপেক্ষাকাল ${d.chemical.phi_days} দিন — এখন এই ওষুধ স্প্রে করবেন না।</p>`;
   }
   R.innerHTML=h;
- }catch(e){showBusy();R.innerHTML=''})। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ১৬১২৩-এ কল করুন।</p>`}
+ }catch(e){showBusy();R.innerHTML=''}
 };
 // === Officer directory: district -> upazila -> union ===
 let GEO=null,OFF=null,cur={};
