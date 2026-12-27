@@ -206,6 +206,7 @@ document.getElementById('go').onclick=async()=>{
    body:JSON.stringify({crop,image:imgB64,days:+document.getElementById('days').value||null})});
   const d=await r.json();
   if(!r.ok)throw new Error(d.error||"সার্ভার সমস্যা");
+  if(d.healthy){R.innerHTML='<p style="background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:16px;font-size:18px">✅ '+(d.note||'গাছটি সুস্থ আছে, রোগের লক্ষণ দেখা যাচ্ছে না।')+'<br>নিয়মিত পরিচর্যা চালিয়ে যান, কোনো ওষুধের দরকার নেই।</p>';return}
   if(d.mismatch){R.innerHTML='<p class="warn">⚠️ আপনার প্রদানকৃত ছবিটি নির্বাচিত ফসলের সাথে মিলছে না। ছবিতে দেখা যাচ্ছে: '+(d.detected||'অন্য কিছু')+'। অনুগ্রহ করে ফসলের তালিকা থেকে "'+(d.detected||'')+'" সিলেক্ট করে আবার ছবি আপলোড করুন।</p>';return}
   const conf={"নিশ্চিত":"#16a34a","সম্ভাব্য":"#d97706","অনিশ্চিত":"#dc2626"}[d.confidence]||"#555";
   let h=`<h3>${d.disease}</h3><span class="badge" style="background:${conf}">${d.confidence}</span>
