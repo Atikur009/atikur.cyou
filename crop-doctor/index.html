@@ -29,11 +29,20 @@ nav button{border:0;background:transparent;font-size:16px;font-weight:800;paddin
 nav button.on{background:#0a6b32;color:#fff}
 .hidden{display:none} .big{font-size:24px;font-weight:800}
 a{color:#0a6b32;font-weight:800}
+.crop{padding:0;overflow:hidden}
+.crop img{width:100%;height:96px;object-fit:cover;display:block}
+.crop b{display:block;padding:10px 4px 12px}
+#search{width:100%;padding:14px;font-size:18px;border:2px solid #bfe0cc;border-radius:14px;margin-bottom:14px}
+.medgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.med{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #d9ecdf,0 10px 18px rgba(0,0,0,.10);text-align:center;padding-bottom:10px}
+.med img{width:100%;height:170px;object-fit:contain;background:#fff;cursor:pointer}
+.med b{display:block;font-size:17px}.med small{color:#555}
+.off{border-top:1px solid #e2efe6;padding:10px 0}
 </style></head><body>
 <header><h1>🌾 ফসলের ডাক্তার</h1>
 <div class="greet" id="greet"></div><div class="date" id="date"></div></header>
 <main>
-<section id="home"><h2>আপনার ফসল সিলেক্ট করুন</h2><div class="grid" id="crops"></div></section>
+<section id="home"><h2>আপনার ফসল সিলেক্ট করুন</h2><input id="search" placeholder="🔍 ফসলের নাম খুঁজুন"><div class="grid" id="crops"></div></section>
 
 <section id="diag" class="hidden"><div class="card">
 <div class="big" id="cropName"></div>
@@ -51,8 +60,19 @@ a{color:#0a6b32;font-weight:800}
 <p>🐄 প্রাণিসম্পদ: <a href="tel:16358">১৬৩৫৮</a></p>
 <p>🌪️ দুর্যোগ: <a href="tel:1090">১০৯০</a></p>
 <p>☎️ জাতীয় সেবা: <a href="tel:333">৩৩৩</a> · জরুরি: <a href="tel:999">৯৯৯</a></p>
-<p>ইউনিয়ন উপ-সহকারী কৃষি কর্মকর্তার নম্বর যাচাই করে ধাপে ধাপে যোগ করা হচ্ছে। ভুল নম্বর এড়াতে এখন ১৬১২৩-এ কল করুন।</p>
-</div></section>
+<h3>পারুল ইউনিয়ন — উপ-সহকারী কৃষি অফিসার</h3>
+<p class="off">মোছাঃ সুলতানা রাজিয়া — <a href="tel:01719822959">০১৭১৯৮২২৯৫৯</a></p>
+<p class="off">মোঃ সাইদুর রহমান — <a href="tel:01728463160">০১৭২৮৪৬৩১৬০</a></p>
+<p class="off">মোঃ আশাদুল ইসলাম — <a href="tel:01789361214">০১৭৮৯৩৬১২১৪</a></p>
+<h3>পীরগাছা উপজেলা কৃষি অফিস, রংপুর</h3>
+<p class="off">মোছাঃ নিলুফা ইয়াছমিন (উপজেলা কৃষি অফিসার) — <a href="tel:01745763080">০১৭৪৫৭৬৩০৮০</a></p>
+<p class="off">জিনাত আরা (অতিরিক্ত কৃষি অফিসার) — <a href="tel:01771640950">০১৭৭১৬৪০৯৫০</a></p>
+<p class="off">এস. এম. রাশেদুল হক (কৃষি সম্প্রসারণ অফিসার) — <a href="tel:01738236778">০১৭৩৮২৩৬৭৭৮</a></p>
+<p><small>নম্বরগুলো সরকারি ওয়েবসাইট (parulup.rangpur.gov.bd, dae.pirgacha.rangpur.gov.bd) থেকে যাচাই করা। অন্য ইউনিয়নের নম্বর যাচাই করে ধাপে ধাপে যোগ করা হচ্ছে — ভুল নম্বর এড়াতে ততদিন ১৬১২৩-এ কল করুন।</small></p>
+</div>
+<div class="card"><h2>আসল ওষুধের প্যাকেট চিনুন</h2>
+<p>দোকানে কেনার আগে প্যাকেট মিলিয়ে নিন: কোম্পানির নাম, সিল, রেজিস্ট্রেশন নম্বর ও মেয়াদ দেখুন। ছবিতে চাপ দিলে বড় দেখাবে।</p>
+<div class="medgrid" id="meds"></div></div></section>
 
 <section id="about" class="hidden"><div class="card" style="text-align:center">
 <img src="owner.jpg" style="width:150px;height:150px;object-fit:cover;border-radius:50%;box-shadow:0 10px 20px rgba(0,0,0,.25)">
@@ -70,14 +90,27 @@ a{color:#0a6b32;font-weight:800}
 <script>
 // === CONFIG: backend API address (single value to change) ===
 const API_BASE = "https://fosoler-daktar-api.vercel.app";
-const CROPS=["ধান","গম","ভুট্টা","শিম","বরবটি","মসুর ডাল","মুগ ডাল","ছোলা","সরিষা","সয়াবিন","চিনাবাদাম","তিল","আলু","পেঁয়াজ","রসুন","মরিচ","টমেটো","বেগুন","ঢেঁড়স","লাউ","কুমড়া","শসা","করলা","ঝিঙা","পটল","ফুলকপি","বাঁধাকপি","গাজর","মূলা","লাল শাক","পালং শাক","পুঁই শাক","কলমি শাক","আদা","হলুদ","ধনিয়া","জিরা","আম","কলা","পেঁপে","লিচু","কাঁঠাল","পেয়ারা","লেবু","কমলা","আনারস","তরমুজ","পাট","আখ","তুলা","চা"];
-const ICONS=["🌾","🌿","🌽","🫘","🥒","🍲","🌱","🫘","🌼","🌱","🥜","🌾","🥔","🧅","🧄","🌶️","🍅","🍆","🌿","🎃","🎃","🥒","🥒","🥒","🥒","🥦","🥬","🥕","🌱","🥬","🥬","🥬","🥬","🫚","🌿","🌿","🌿","🥭","🍌","🍈","🍒","🍈","🍐","🍋","🍊","🍍","🍉","🌿","🎋","☁️","🍵"];
+const CROPS=[{"n": "ধান", "f": "rice.jpg"}, {"n": "গম", "f": "wheat.jpg"}, {"n": "ভুট্টা", "f": "maize.jpg"}, {"n": "শিম", "f": "hyacinth-bean.jpg"}, {"n": "বরবটি", "f": "yardlong-bean.jpg"}, {"n": "মসুর ডাল", "f": "lentil.jpg"}, {"n": "মুগ ডাল", "f": "mung-bean.jpg"}, {"n": "ছোলা", "f": "chickpea.jpg"}, {"n": "সরিষা", "f": "mustard.jpg"}, {"n": "সয়াবিন", "f": "soybean.jpg"}, {"n": "চিনাবাদাম", "f": "peanut.jpg"}, {"n": "তিল", "f": "sesame.jpg"}, {"n": "আলু", "f": "potato.jpg"}, {"n": "পেঁয়াজ", "f": "onion.jpg"}, {"n": "রসুন", "f": "garlic.jpg"}, {"n": "মরিচ", "f": "chilli.jpg"}, {"n": "টমেটো", "f": "tomato.jpg"}, {"n": "বেগুন", "f": "eggplant.jpg"}, {"n": "ঢেঁড়স", "f": "okra.jpg"}, {"n": "লাউ", "f": "bottle-gourd.jpg"}, {"n": "কুমড়া", "f": "pumpkin.jpg"}, {"n": "শসা", "f": "cucumber.jpg"}, {"n": "করলা", "f": "bitter-gourd.jpg"}, {"n": "ঝিঙা", "f": "ridge-gourd.jpg"}, {"n": "পটল", "f": "pointed-gourd.jpg"}, {"n": "ফুলকপি", "f": "cauliflower.jpg"}, {"n": "বাঁধাকপি", "f": "cabbage.jpg"}, {"n": "গাজর", "f": "carrot.jpg"}, {"n": "মূলা", "f": "radish.jpg"}, {"n": "লাল শাক", "f": "red-amaranth.jpg"}, {"n": "পালং শাক", "f": "spinach.jpg"}, {"n": "পুঁই শাক", "f": "malabar-spinach.jpg"}, {"n": "কলমি শাক", "f": "water-spinach.jpg"}, {"n": "আদা", "f": "ginger.jpg"}, {"n": "হলুদ", "f": "turmeric.jpg"}, {"n": "ধনিয়া", "f": "coriander.jpg"}, {"n": "জিরা", "f": "cumin.jpg"}, {"n": "আম", "f": "mango.jpg"}, {"n": "কলা", "f": "banana.jpg"}, {"n": "পেঁপে", "f": "papaya.jpg"}, {"n": "লিচু", "f": "lychee.jpg"}, {"n": "কাঁঠাল", "f": "jackfruit.jpg"}, {"n": "পেয়ারা", "f": "guava.jpg"}, {"n": "লেবু", "f": "lemon.jpg"}, {"n": "কমলা", "f": "orange.jpg"}, {"n": "আনারস", "f": "pineapple.jpg"}, {"n": "তরমুজ", "f": "watermelon.jpg"}, {"n": "পাট", "f": "jute.jpg"}, {"n": "আখ", "f": "sugarcane.jpg"}, {"n": "তুলা", "f": "cotton.jpg"}, {"n": "চা", "f": "tea.jpg"}, {"n": "খেসারি", "f": "grass-pea.jpg"}, {"n": "মাষকলাই", "f": "black-gram.jpg"}, {"n": "অড়হর", "f": "pigeon-pea.jpg"}, {"n": "সূর্যমুখী", "f": "sunflower.jpg"}, {"n": "তিসি", "f": "flaxseed.jpg"}, {"n": "মিষ্টি আলু", "f": "sweet-potato.jpg"}, {"n": "কচু", "f": "taro.jpg"}, {"n": "ওল", "f": "elephant-foot-yam.jpg"}, {"n": "চালকুমড়া", "f": "ash-gourd.jpg"}, {"n": "চিচিঙ্গা", "f": "snake-gourd.jpg"}, {"n": "ধুন্দুল", "f": "sponge-gourd.jpg"}, {"n": "সজনে", "f": "moringa.jpg"}, {"n": "ব্রকলি", "f": "broccoli.jpg"}, {"n": "লেটুস", "f": "lettuce.jpg"}, {"n": "পুদিনা", "f": "mint.jpg"}, {"n": "তেজপাতা", "f": "bay-leaf.jpg"}, {"n": "দারুচিনি", "f": "cinnamon.jpg"}, {"n": "এলাচ", "f": "cardamom.jpg"}, {"n": "লবঙ্গ", "f": "clove.jpg"}, {"n": "গোলমরিচ", "f": "black-pepper.jpg"}, {"n": "নারকেল", "f": "coconut.jpg"}, {"n": "সুপারি", "f": "areca-nut.jpg"}, {"n": "খেজুর", "f": "date-palm.jpg"}, {"n": "জাম", "f": "java-plum.jpg"}, {"n": "কুল/বরই", "f": "jujube.jpg"}, {"n": "ডালিম", "f": "pomegranate.jpg"}, {"n": "আঙুর", "f": "grapes.jpg"}, {"n": "তামাক", "f": "tobacco.jpg"}, {"n": "রাবার", "f": "rubber-tree.jpg"}, {"n": "বাঁশ", "f": "bamboo.jpg"}];
+
+const MEDS=[{"name_bn": "ইমিটাফ", "brand": "Imitaf 20 SL", "company": "Auto Crop Care", "active_ingredient": "Imidacloprid", "file": "imitaf.jpg"}, {"name_bn": "অ্যাডমায়ার", "brand": "Admire", "company": "Bayer", "active_ingredient": "Imidacloprid", "file": "admire.jpg"}, {"name_bn": "একতারা", "brand": "Actara 25 WG", "company": "Syngenta", "active_ingredient": "Thiamethoxam", "file": "actara.jpg"}, {"name_bn": "কনফিডর", "brand": "Confidor 70 WG", "company": "Bayer", "active_ingredient": "Imidacloprid", "file": "confidor.jpg"}, {"name_bn": "মোভেন্টো", "brand": "Movento 150 OD", "company": "Bayer", "active_ingredient": "Spirotetramat", "file": "movento.jpg"}, {"name_bn": "ওবেরন", "brand": "Oberon 240 SC", "company": "Bayer", "active_ingredient": "Spiromesifen", "file": "oberon.jpg"}, {"name_bn": "পেগাসাস", "brand": "Pegasus 50 SC", "company": "Syngenta", "active_ingredient": "Diafenthiuron", "file": "pegasus.jpg"}, {"name_bn": "ভার্টিমেক", "brand": "Vertimec 1.8 EC", "company": "Syngenta", "active_ingredient": "Abamectin", "file": "vertimec.jpg"}, {"name_bn": "মার্শাল", "brand": "Marshal 20 EC", "company": "FMC", "active_ingredient": "Carbosulfan", "file": "marshal.jpg"}, {"name_bn": "রিপকর্ড", "brand": "Ripcord 10 EC", "company": "BASF", "active_ingredient": "Cypermethrin", "file": "ripcord.jpg"}, {"name_bn": "কারাটে", "brand": "Karate 2.5 EC", "company": "Syngenta", "active_ingredient": "Lambda-cyhalothrin", "file": "karate.jpg"}, {"name_bn": "সেভিন", "brand": "Sevin WP 85", "company": "Tessenderlo Kerley", "active_ingredient": "Carbaryl", "file": "sevin.jpg"}, {"name_bn": "ম্যালাথিয়ন (জিথিয়ন)", "brand": "Jithion (Malathion)", "company": "Ekata Pesticide Ltd", "active_ingredient": "Malathion", "file": "malathion.jpg"}, {"name_bn": "ডায়াজিনন (ডায়াজন)", "brand": "Diazon 60 EC (Diazinon)", "company": "Sethu Pesticides Ltd", "active_ingredient": "Diazinon", "file": "diazinon.jpg"}, {"name_bn": "ডার্সবান", "brand": "Dursban", "company": "Dow AgroSciences (Corteva)", "active_ingredient": "Chlorpyrifos", "file": "dursban.jpg"}, {"name_bn": "অ্যাসাটাফ", "brand": "Asataf 75 SP", "company": "Tata Rallis", "active_ingredient": "Acephate", "file": "asataf.jpg"}, {"name_bn": "ডাইথেন এম-৪৫", "brand": "Dithane M-45", "company": "UPL / Corteva", "active_ingredient": "Mancozeb", "file": "dithane-m-45.jpg"}, {"name_bn": "রিডোমিল গোল্ড", "brand": "Ridomil Gold MZ 68 WG", "company": "Syngenta", "active_ingredient": "Metalaxyl + Mancozeb", "file": "ridomil-gold.jpg"}, {"name_bn": "স্কোর", "brand": "Score 250 EC", "company": "Syngenta", "active_ingredient": "Difenoconazole", "file": "score.jpg"}, {"name_bn": "টিল্ট", "brand": "Tilt 250 EC", "company": "Syngenta", "active_ingredient": "Propiconazole", "file": "tilt.jpg"}, {"name_bn": "অ্যামিস্টার টপ", "brand": "Amistar Top 325 SC", "company": "Syngenta", "active_ingredient": "Azoxystrobin + Difenoconazole", "file": "amistar-top.jpg"}, {"name_bn": "ন্যাটিভো", "brand": "Nativo 75 WG", "company": "Bayer", "active_ingredient": "Tebuconazole + Trifloxystrobin", "file": "nativo.jpg"}, {"name_bn": "ব্যাভিস্টিন", "brand": "Bavistin", "company": "Crystal Crop Protection", "active_ingredient": "Carbendazim", "file": "bavistin.jpg"}, {"name_bn": "কুপ্রাভিট", "brand": "Cupravit OB 21", "company": "Bayer", "active_ingredient": "Copper oxychloride", "file": "cupravit.jpg"}, {"name_bn": "থিয়োভিট", "brand": "Thiovit 80 WG", "company": "Syngenta", "active_ingredient": "Sulphur", "file": "thiovit.jpg"}, {"name_bn": "কনটাফ", "brand": "Contaf 5 EC", "company": "Tata Rallis", "active_ingredient": "Hexaconazole", "file": "contaf.jpg"}, {"name_bn": "অ্যান্ট্রাকল", "brand": "Antracol 70 WP", "company": "Bayer", "active_ingredient": "Propineb", "file": "antracol.jpg"}, {"name_bn": "অটোস্টিন", "brand": "Autostin 50 WDG", "company": "Auto Crop Care", "active_ingredient": "Carbendazim", "file": "autostin.jpg"}, {"name_bn": "ইন্ডোফিল এম-৪৫", "brand": "Indofil M-45", "company": "Indofil", "active_ingredient": "Mancozeb", "file": "indofil-m-45.jpg"}, {"name_bn": "প্রোক্লেইম", "brand": "Proclaim 5 SG", "company": "Syngenta", "active_ingredient": "Emamectin benzoate", "file": "proclaim.jpg"}, {"name_bn": "ট্রেসার", "brand": "Tracer 45 SC", "company": "Corteva", "active_ingredient": "Spinosad", "file": "tracer.jpg"}, {"name_bn": "সানটাপ", "brand": "Suntap", "company": "Oasis", "active_ingredient": "Cartap", "file": "suntap.jpg"}, {"name_bn": "রিজেন্ট", "brand": "Regent 3 GR", "company": "BASF", "active_ingredient": "Fipronil", "file": "regent.jpg"}, {"name_bn": "রাউন্ডআপ", "brand": "Roundup", "company": "Bayer", "active_ingredient": "Glyphosate", "file": "roundup.jpg"}, {"name_bn": "গ্রামক্সোন", "brand": "Gramoxone", "company": "Syngenta", "active_ingredient": "Paraquat", "file": "gramoxone.jpg"}, {"name_bn": "২,৪-ডি", "brand": "Aimco 2,4-D", "company": "Aimco Pesticides Ltd", "active_ingredient": "2,4-D", "file": "24-d.jpg"}];
 let crop="";
 const grid=document.getElementById('crops');
-CROPS.forEach((c,i)=>{const b=document.createElement('button');b.className='crop';
- b.innerHTML=`<span>${ICONS[i]||"🌱"}</span>${c}`;
- b.onclick=()=>{crop=c;document.getElementById('cropName').textContent=c+" — রোগ পরীক্ষা";show('diag')};
- grid.appendChild(b)});
+function renderCrops(q=""){grid.innerHTML="";
+ CROPS.filter(c=>c.n.includes(q)).forEach(c=>{const b=document.createElement('button');b.className='crop';
+  b.innerHTML=`<img loading="lazy" src="crops/${c.f}" alt="${c.n}"><b>${c.n}</b>`;
+  b.onclick=()=>{crop=c.n;document.getElementById('cropName').textContent=c.n+" — রোগ পরীক্ষা";show('diag')};
+  grid.appendChild(b)})}
+renderCrops();
+document.getElementById('search').oninput=e=>renderCrops(e.target.value.trim());
+const mg=document.getElementById('meds');
+MEDS.forEach(m=>{const d=document.createElement('div');d.className='med';
+ d.innerHTML=`<img loading="lazy" src="meds/${m.file}" alt="${m.brand}"><b>${m.name_bn} (${m.brand})</b><small>${m.company}<br>${m.active_ingredient}</small>`;
+ d.querySelector('img').onclick=()=>window.open('meds/'+m.file,'_blank');
+ mg.appendChild(d)});
+function medPhotos(active,brands){const t=((active||"")+" "+(brands||"")).toLowerCase();
+ const hit=MEDS.filter(m=>t.includes(m.active_ingredient.toLowerCase().split(/[+ ]/)[0])||t.includes(m.brand.toLowerCase().split(' ')[0]));
+ if(!hit.length)return '<p>এই ওষুধের প্যাকেটের ছবি এখনো যোগ হয়নি — কেনার আগে কোম্পানির নাম, সিল ও রেজিস্ট্রেশন নম্বর মিলিয়ে নিন।</p>';
+ return '<div class="medgrid">'+hit.slice(0,4).map(m=>`<div class="med"><img src="meds/${m.file}" alt="${m.brand}"><b>${m.name_bn} (${m.brand})</b><small>${m.company}<br>${m.active_ingredient}</small></div>`).join("")+'</div>'}
 function show(id){['home','diag','help','about'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
@@ -127,7 +160,8 @@ document.getElementById('go').onclick=async()=>{
    <div id="chem" class="hidden"><h4>🧪 রাসায়নিক উপায়</h4>
    <p><b>মূল উপাদান:</b> ${d.chemical.active}<br><b>বাজারের নাম:</b> ${d.chemical.brands}<br>
    <b>মাত্রা:</b> ${d.chemical.dose}<br><b>অপেক্ষাকাল:</b> ফসল তোলার অন্তত ${d.chemical.phi_days} দিন আগে শেষ স্প্রে</p>
-   <p>কেনার আগে প্যাকেটের কোম্পানির নাম, সিল ও রেজিস্ট্রেশন নম্বর মিলিয়ে নিন — নকল ওষুধ থেকে সাবধান। লেবেলের নির্দেশই শেষ কথা।</p></div>`;
+   <h4>আসল প্যাকেটের ছবি — দোকানে মিলিয়ে কিনুন</h4>${medPhotos(d.chemical.active,d.chemical.brands)}
+   <p>কেনার আগে প্যাকেটের কোম্পানির নাম, সিল, রেজিস্ট্রেশন নম্বর ও মেয়াদ মিলিয়ে নিন — নকল ওষুধ থেকে সাবধান। লেবেলের নির্দেশই শেষ কথা।</p></div>`;
    const days=+document.getElementById('days').value;
    if(days&&days<d.chemical.phi_days)h+=`<p class="warn">⚠️ ফসল তুলতে বাকি ${days} দিন, কিন্তু এই ওষুধের অপেক্ষাকাল ${d.chemical.phi_days} দিন — এখন এই ওষুধ স্প্রে করবেন না।</p>`;
   }
