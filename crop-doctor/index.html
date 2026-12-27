@@ -188,7 +188,7 @@ document.getElementById('go').onclick=async()=>{
    body:JSON.stringify({crop,image:imgB64,days:+document.getElementById('days').value||null})});
   const d=await r.json();
   if(!r.ok)throw new Error(d.error||"সার্ভার সমস্যা");
-  if(d.mismatch){R.innerHTML='<p class="warn">⚠️ আপনার প্রদানকৃত ছবিটি নির্বাচিত ফসলের সাথে মিলছে না। ছবিতে দেখা যাচ্ছে: '+(d.detected||'অন্য কিছু')+'। সঠিক ফসল বেছে আবার ছবি দিন।</p>';return}
+  if(d.mismatch){R.innerHTML='<p class="warn">⚠️ আপনার প্রদানকৃত ছবিটি নির্বাচিত ফসলের সাথে মিলছে না। ছবিতে দেখা যাচ্ছে: '+(d.detected||'অন্য কিছু')+'। অনুগ্রহ করে ফসলের তালিকা থেকে "'+(d.detected||'')+'" সিলেক্ট করে আবার ছবি আপলোড করুন।</p>';return}
   const conf={"নিশ্চিত":"#16a34a","সম্ভাব্য":"#d97706","অনিশ্চিত":"#dc2626"}[d.confidence]||"#555";
   let h=`<h3>${d.disease}</h3><span class="badge" style="background:${conf}">${d.confidence}</span>
    <p>${d.cause||""}</p><h4>🌿 আগে প্রাকৃতিক উপায়</h4><ol>${(d.natural||[]).map(x=>`<li>${x}</li>`).join("")}</ol>`;
