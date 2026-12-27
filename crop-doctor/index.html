@@ -42,6 +42,8 @@ a{color:#0a6b32;font-weight:800}
 </style></head><body>
 <header><img src="logo.png" alt="ফসলের ডাক্তার" style="width:92px;height:92px;border-radius:50%;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,.35)"><h1>ফসলের ডাক্তার</h1>
 <div class="greet" id="greet"></div><div class="date" id="date"></div></header>
+<div id="announce" style="display:none;margin:14px 14px 0;background:linear-gradient(145deg,#fff7e0,#ffedb3);border:2px solid #f0b429;border-radius:18px;padding:14px 16px;box-shadow:0 6px 0 #ecd28a,0 10px 18px rgba(0,0,0,.10)"><b id="announceTitle" style="font-size:19px;color:#7a5200"></b><div id="announceText" style="margin-top:4px;font-weight:600;color:#5c4300"></div></div>
+<script>fetch('announcement.json?ts='+Date.now()).then(r=>r.json()).then(a=>{if(a&&a.on&&(a.title||a.text)){document.getElementById('announceTitle').textContent=a.title||'';document.getElementById('announceText').textContent=a.text||'';document.getElementById('announce').style.display='block';}}).catch(()=>{});</script>
 <main>
 <section id="home"><h2>আপনার ফসল সিলেক্ট করুন <small>(261টি ফসল)</small></h2><input id="search" placeholder="🔍 ফসলের নাম খুঁজুন"><div id="cats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div><div class="grid" id="crops"></div></section>
 

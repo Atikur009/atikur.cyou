@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>অ্যাডমিন প্যানেল — ফসলের ডাক্তার</title>
+<style>
+*{box-sizing:border-box;font-family:'Hind Siliguri',system-ui,sans-serif}
+body{margin:0;background:linear-gradient(180deg,#e8f6ec,#f7fbf7);color:#17301f}
+header{background:linear-gradient(145deg,#0a6b32,#084d24);color:#fff;padding:22px 18px 26px;border-radius:0 0 28px 28px;box-shadow:0 10px 24px rgba(8,77,36,.35);text-align:center}
+header img{width:84px;height:84px;border-radius:22px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+h1{margin:8px 0 0;font-size:28px}
+main{max-width:640px;margin:0 auto;padding:18px 14px 60px}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 6px 0 #d9ecdf,0 12px 22px rgba(0,0,0,.10)}
+.card h2{margin:0 0 12px;font-size:21px;color:#0a5a2c}
+input[type=password],input[type=text],textarea{width:100%;padding:14px;font-size:17px;border:2px solid #bfe0cc;border-radius:14px;margin:6px 0}
+textarea{min-height:90px}
+button.btn{width:100%;padding:15px;font-size:18px;font-weight:800;border:0;border-radius:14px;background:linear-gradient(145deg,#0d8a3e,#0a6b32);color:#fff;cursor:pointer;box-shadow:0 5px 0 #074d24;margin-top:8px}
+button.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #074d24}
+button.ghost{background:#fff;color:#0a5a2c;border:2px solid #bfe0cc;box-shadow:0 4px 0 #d9ecdf}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:linear-gradient(145deg,#f2fbf4,#e2f4e7);border-radius:16px;padding:14px;text-align:center;box-shadow:inset 0 0 0 2px #cdeeda}
+.stat b{display:block;font-size:30px;color:#0a6b32}
+.stat span{font-weight:700;color:#3c5a46;font-size:15px}
+a.link{display:block;padding:13px 14px;margin:8px 0;background:#f2fbf4;border:2px solid #cdeeda;border-radius:14px;color:#0a5a2c;font-weight:800;text-decoration:none}
+.msg{padding:12px 14px;border-radius:14px;font-weight:700;margin-top:10px;display:none}
+.ok{background:#dcf5e3;color:#0a5a2c}.err{background:#fee2e2;color:#991b1b}.info{background:#e0ecff;color:#1e3a8a}
+ol{padding-left:22px;line-height:1.75;font-weight:600}
+.switch{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;margin:10px 0}
+.switch input{width:26px;height:26px;accent-color:#0a6b32}
+.hidden{display:none}
+small{color:#555;font-weight:600}
+</style></head><body>
+<header><img src="logo.png" alt=""><h1>অ্যাডমিন প্যানেল</h1><div>ফসলের ডাক্তার — শুধু আতিকুরের জন্য</div></header>
+<main>
+
+<div class="card" id="loginCard">
+<h2>🔐 লগইন</h2>
+<p><b>GitHub Token</b> বসাও। Token শুধু তোমার এই ফোন/ব্রাউজারেই থাকবে, কোথাও পাঠানো হবে না — শুধু GitHub-এর সাথেই যাচাই হবে।</p>
+<input type="password" id="token" placeholder="github_pat_...">
+<button class="btn" onclick="login()">লগইন করো</button>
+<div class="msg" id="loginMsg"></div>
+<h2 style="margin-top:22px">Token কিভাবে বানাবা (একবারই)</h2>
+<ol>
+<li>মোবাইলে <a href="https://github.com/settings/tokens?type=beta" target="_blank">github.com/settings/tokens</a> খুলো, GitHub-এ লগইন করো</li>
+<li><b>Generate new token</b> চাপো</li>
+<li>Token name দাও: <b>fosoler-daktar-admin</b></li>
+<li>Expiration: <b>1 year</b> বেছে নাও</li>
+<li>Repository access: <b>Only select repositories</b> → <b>atikur.cyou</b> বেছে নাও</li>
+<li>Permissions → Repository permissions → <b>Contents: Read and write</b> করো (আর কিছু না)</li>
+<li><b>Generate token</b> চাপো, token টা কপি করে উপরের বাক্সে বসাও</li>
+</ol>
+<small>⚠️ Token কাউকে দিও না। কেউ পেলে অ্যাপ বদলে ফেলতে পারবে।</small>
+</div>
+
+<div id="panel" class="hidden">
+<div class="card">
+<h2>📊 অ্যাপের হিসাব</h2>
+<div class="stats">
+<div class="stat"><b id="stCrops">…</b><span>ফসল</span></div>
+<div class="stat"><b id="stMeds">…</b><span>ওষুধ (database)</span></div>
+<div class="stat"><b id="stPackets">…</b><span>প্যাকেটের ছবি</span></div>
+<div class="stat"><b id="stOfficers">…</b><span>উপজেলায় কর্মকর্তার নম্বর</span></div>
+</div>
+<p><small id="stNote"></small></p>
+</div>
+
+<div class="card">
+<h2>📢 ঘোষণা (সব ব্যবহারকারী দেখবে)</h2>
+<label class="switch"><input type="checkbox" id="annOn"> ঘোষণা চালু</label>
+<input type="text" id="annTitle" placeholder="শিরোনাম, যেমন: নতুন আপডেট!">
+<textarea id="annText" placeholder="ঘোষণার লেখা..."></textarea>
+<button class="btn" onclick="saveAnnounce()">সেভ করে প্রকাশ করো</button>
+<div class="msg" id="annMsg"></div>
+<small>সেভের পর অ্যাপে পৌঁছাতে ১–২ মিনিট লাগতে পারে।</small>
+</div>
+
+<div class="card">
+<h2>🩺 সার্ভার অবস্থা</h2>
+<button class="btn ghost" onclick="checkApi()">রোগ পরীক্ষার সার্ভার চেক করো</button>
+<div class="msg" id="apiMsg"></div>
+</div>
+
+<div class="card">
+<h2>🔗 দরকারি লিংক</h2>
+<a class="link" href="https://atikur.cyou/crop-doctor/" target="_blank">🌾 লাইভ অ্যাপ</a>
+<a class="link" href="https://atikur.cyou/downloads/fosoler-daktar-final.apk" target="_blank">📱 APK ডাউনলোড</a>
+<a class="link" href="https://vercel.com/dashboard" target="_blank">▲ Vercel ড্যাশবোর্ড (রোগ পরীক্ষার সার্ভার)</a>
+<a class="link" href="https://github.com/Atikur009/atikur.cyou" target="_blank">🐙 GitHub — ওয়েবসাইট repo</a>
+<a class="link" href="https://github.com/Atikur009/fosoler-daktar-api" target="_blank">🐙 GitHub — রোগ পরীক্ষার API repo</a>
+</div>
+
+<div class="card">
+<h2>🗂️ ডেটা ফাইল (GitHub-এ এডিট)</h2>
+<a class="link" href="https://github.com/Atikur009/atikur.cyou/edit/main/crop-doctor/meds-db.json" target="_blank">💊 ওষুধ database — meds-db.json</a>
+<a class="link" href="https://github.com/Atikur009/atikur.cyou/edit/main/crop-doctor/officers.json" target="_blank">👨‍🌾 কর্মকর্তার নম্বর — officers.json</a>
+<a class="link" href="https://github.com/Atikur009/atikur.cyou/edit/main/crop-doctor/geo.json" target="_blank">🗺️ জেলা/উপজেলা/ইউনিয়ন — geo.json</a>
+<a class="link" href="https://github.com/Atikur009/atikur.cyou/edit/main/crop-doctor/announcement.json" target="_blank">📢 ঘোষণা ফাইল — announcement.json</a>
+<a class="link" href="https://github.com/Atikur009/atikur.cyou/tree/main/crop-doctor/meds" target="_blank">📦 প্যাকেটের ছবির ফোল্ডার</a>
+<a class="link" href="https://github.com/Atikur009/atikur.cyou/tree/main/crop-doctor/crops" target="_blank">🌱 ফসলের ছবির ফোল্ডার</a>
+</div>
+
+<button class="btn ghost" onclick="logout()">লগআউট (token মুছে ফেলো)</button>
+</div>
+</main>
+<script>
+const REPO='Atikur009/atikur.cyou', ANN='crop-doctor/announcement.json';
+let token=localStorage.getItem('fd_admin_token')||'';
+function show(id,text,cls){const e=document.getElementById(id);e.textContent=text;e.className='msg '+cls;e.style.display='block';}
+async function gh(path,opt={}){return fetch('https://api.github.com/repos/'+REPO+path,{...opt,headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json',...(opt.headers||{})}});}
+async function validate(){const r=await gh('');if(!r.ok)return false;const d=await r.json();return d.permissions&&d.permissions.push===true;}
+async function login(){
+ token=document.getElementById('token').value.trim();
+ if(!token){show('loginMsg','আগে token বসাও','err');return;}
+ show('loginMsg','যাচাই হচ্ছে...','info');
+ try{
+  if(await validate()){localStorage.setItem('fd_admin_token',token);enter();}
+  else show('loginMsg','❌ Token ঠিক না, অথবা এই repo-তে লেখার অনুমতি নেই। উপরের ধাপগুলো দেখে আবার বানাও।','err');
+ }catch(e){show('loginMsg','❌ ইন্টারনেট সমস্যা, আবার চেষ্টা করো','err');}
+}
+function logout(){localStorage.removeItem('fd_admin_token');location.reload();}
+function enter(){document.getElementById('loginCard').classList.add('hidden');document.getElementById('panel').classList.remove('hidden');loadStats();loadAnnounce();}
+async function loadStats(){
+ try{
+  const [idx,meds,off]=await Promise.all([
+   fetch('index.html?ts='+Date.now()).then(r=>r.text()),
+   fetch('meds-db.json?ts='+Date.now()).then(r=>r.json()),
+   fetch('officers.json?ts='+Date.now()).then(r=>r.json())]);
+  const crops=(idx.match(/"cat":/g)||[]).length;
+  const packets=(idx.match(/"file": "[^"]+\.jpg"/g)||[]).length;
+  document.getElementById('stCrops').textContent=crops;
+  document.getElementById('stMeds').textContent=meds.length;
+  document.getElementById('stPackets').textContent=packets;
+  document.getElementById('stOfficers').textContent=Object.keys(off.upazila).length+' / ৪৯৭';
+  document.getElementById('stNote').textContent='ইউনিয়ন পর্যায়ে নম্বর: '+Object.keys(off.union).length+'টি ইউনিয়ন • তথ্য সংগ্রহ: '+(off.meta?off.meta.collected:'');
+ }catch(e){document.getElementById('stNote').textContent='হিসাব লোড হয়নি, পেজ reload করো';}
+}
+let annSha=null;
+async function loadAnnounce(){
+ try{
+  const r=await gh('/contents/'+ANN);
+  if(r.ok){const d=await r.json();annSha=d.sha;
+   const a=JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
+   document.getElementById('annOn').checked=!!a.on;
+   document.getElementById('annTitle').value=a.title||'';
+   document.getElementById('annText').value=a.text||'';
+  }
+ }catch(e){}
+}
+async function saveAnnounce(){
+ const a={on:document.getElementById('annOn').checked,
+          title:document.getElementById('annTitle').value.trim(),
+          text:document.getElementById('annText').value.trim()};
+ show('annMsg','প্রকাশ হচ্ছে...','info');
+ try{
+  if(!annSha){const r=await gh('/contents/'+ANN);if(r.ok)annSha=(await r.json()).sha;}
+  const body={message:'Admin: announcement '+(a.on?'on':'off'),
+   content:btoa(unescape(encodeURIComponent(JSON.stringify(a,null,2))))};
+  if(annSha)body.sha=annSha;
+  const r=await gh('/contents/'+ANN,{method:'PUT',body:JSON.stringify(body)});
+  if(r.ok){annSha=(await r.json()).content.sha;
+   show('annMsg',a.on?'✅ ঘোষণা প্রকাশ হয়েছে! ১–২ মিনিটে অ্যাপে দেখাবে।':'✅ ঘোষণা বন্ধ করা হয়েছে।','ok');}
+  else show('annMsg','❌ সেভ হয়নি ('+r.status+')। Token-এর Contents অনুমতি Read and write আছে কিনা দেখো।','err');
+ }catch(e){show('annMsg','❌ ইন্টারনেট সমস্যা','err');}
+}
+async function checkApi(){
+ show('apiMsg','চেক হচ্ছে...','info');
+ try{
+  const r=await fetch('https://fosoler-daktar-api.vercel.app/api/diagnose');
+  const d=await r.json().catch(()=>({}));
+  if(d.error==='POST only')show('apiMsg','✅ রোগ পরীক্ষার সার্ভার চালু আছে','ok');
+  else show('apiMsg','⚠️ সার্ভার সাড়া দিয়েছে কিন্তু অচেনা উত্তর: '+JSON.stringify(d).slice(0,120),'err');
+ }catch(e){show('apiMsg','❌ সার্ভারে পৌঁছানো যাচ্ছে না','err');}
+}
+if(token){validate().then(ok=>{if(ok)enter();}).catch(()=>{});}
+</script></body></html>
