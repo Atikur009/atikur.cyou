@@ -97,12 +97,6 @@ a{color:#0a6b32;font-weight:800}
 <p style="font-size:16px;color:#166534;margin:0 0 18px"><b id="busyCount">৫</b> সেকেন্ড পর আবার চেষ্টা করুন</p>
 <button class="btn" id="busyRetry" style="box-shadow:0 6px 0 #14532d,0 12px 20px rgba(0,0,0,.3)">আবার চেষ্টা করুন</button>
 </div></div>
-<div id="exitModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:flex;align-items:center;justify-content:center">
-<div style="background:#fff;border-radius:20px;padding:26px;max-width:320px;width:86%;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35)">
-<p style="font-size:19px;font-weight:700;margin:0 0 20px">আপনি কি সত্যিই অ্যাপটি বন্ধ করতে চান?</p>
-<button class="btn" id="exitYes" style="margin:4px">হ্যাঁ</button>
-<button class="btn alt" id="exitNo" style="margin:4px">না</button>
-</div></div>
 <nav>
 <button data-s="home" class="on">🏠 হোম</button>
 <button data-s="medsearch">💊 ওষুধ</button>
@@ -144,15 +138,7 @@ function show(id,push=true){['home','diag','medsearch','help','about'].forEach(s
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));window.scrollTo(0,0);
  if(push&&id!==curSec)history.pushState({sec:id},'', '#'+id);
  curSec=id}
-window.addEventListener('popstate',e=>{
- if(curSec==='home'&&(!e.state||e.state.sec==='home')){
-  history.pushState({sec:'home'},'','#home');
-  const m=document.getElementById('exitModal');m.classList.remove('hidden');m.style.display='flex';
-  return}
- show((e.state&&e.state.sec)||'home',false)});
-document.getElementById('exitNo').onclick=()=>{const m=document.getElementById('exitModal');m.classList.add('hidden');m.style.display='none'};
-document.getElementById('exitYes').onclick=()=>{if(window.AndroidApp&&AndroidApp.exitApp)AndroidApp.exitApp();else window.close()};
-
+window.addEventListener('popstate',e=>{show((e.state&&e.state.sec)||'home',false)});
 let busyTimer=null;
 function showBusy(){const m=document.getElementById('busyModal');m.classList.remove('hidden');m.style.display='flex';
  let n=5;const bn=['০','১','২','৩','৪','৫'];document.getElementById('busyCount').textContent=bn[n];
