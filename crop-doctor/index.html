@@ -38,6 +38,7 @@ a{color:#0a6b32;font-weight:800}
 .med img{width:100%;height:170px;object-fit:contain;background:#fff;cursor:pointer}
 .med b{display:block;font-size:17px}.med small{color:#555}
 .off{border-top:1px solid #e2efe6;padding:10px 0}
+.sel{width:100%;padding:14px;font-size:18px;border:2px solid #bfe0cc;border-radius:14px;margin:6px 0;background:#fff;font-weight:700;color:#0a5a2c}
 </style></head><body>
 <header><h1>🌾 ফসলের ডাক্তার</h1>
 <div class="greet" id="greet"></div><div class="date" id="date"></div></header>
@@ -60,15 +61,14 @@ a{color:#0a6b32;font-weight:800}
 <p>🐄 প্রাণিসম্পদ: <a href="tel:16358">১৬৩৫৮</a></p>
 <p>🌪️ দুর্যোগ: <a href="tel:1090">১০৯০</a></p>
 <p>☎️ জাতীয় সেবা: <a href="tel:333">৩৩৩</a> · জরুরি: <a href="tel:999">৯৯৯</a></p>
-<h3>পারুল ইউনিয়ন — উপ-সহকারী কৃষি অফিসার</h3>
-<p class="off">মোছাঃ সুলতানা রাজিয়া — <a href="tel:01719822959">০১৭১৯৮২২৯৫৯</a></p>
-<p class="off">মোঃ সাইদুর রহমান — <a href="tel:01728463160">০১৭২৮৪৬৩১৬০</a></p>
-<p class="off">মোঃ আশাদুল ইসলাম — <a href="tel:01789361214">০১৭৮৯৩৬১২১৪</a></p>
-<h3>পীরগাছা উপজেলা কৃষি অফিস, রংপুর</h3>
-<p class="off">মোছাঃ নিলুফা ইয়াছমিন (উপজেলা কৃষি অফিসার) — <a href="tel:01745763080">০১৭৪৫৭৬৩০৮০</a></p>
-<p class="off">জিনাত আরা (অতিরিক্ত কৃষি অফিসার) — <a href="tel:01771640950">০১৭৭১৬৪০৯৫০</a></p>
-<p class="off">এস. এম. রাশেদুল হক (কৃষি সম্প্রসারণ অফিসার) — <a href="tel:01738236778">০১৭৩৮২৩৬৭৭৮</a></p>
-<p><small>নম্বরগুলো সরকারি ওয়েবসাইট (parulup.rangpur.gov.bd, dae.pirgacha.rangpur.gov.bd) থেকে যাচাই করা। অন্য ইউনিয়নের নম্বর যাচাই করে ধাপে ধাপে যোগ করা হচ্ছে — ভুল নম্বর এড়াতে ততদিন ১৬১২৩-এ কল করুন।</small></p>
+</div>
+<div class="card"><h2>আপনার এলাকার কৃষি কর্মকর্তা</h2>
+<p>বিভাগ → জেলা → উপজেলা → ইউনিয়ন সিলেক্ট করুন, কর্মকর্তার নম্বর দেখাবে।</p>
+<select id="selDiv" class="sel"><option value="">বিভাগ সিলেক্ট করুন</option></select>
+<select id="selDis" class="sel" disabled><option value="">জেলা সিলেক্ট করুন</option></select>
+<select id="selUpa" class="sel" disabled><option value="">উপজেলা সিলেক্ট করুন</option></select>
+<select id="selUni" class="sel" disabled><option value="">ইউনিয়ন সিলেক্ট করুন</option></select>
+<div id="officerResult"><p><small>সারা বাংলাদেশের ৬৪ জেলা, ৪৯৭ উপজেলা ও ৪,৫৪১ ইউনিয়ন থেকে সিলেক্ট করা যাবে। নম্বরগুলো সরকারি ওয়েবসাইট (.gov.bd) থেকে সংগ্রহ করা — বদলি হলে নম্বর বদলাতে পারে, না পেলে ১৬১২৩-এ কল করুন।</small></p></div>
 </div>
 <div class="card"><h2>আসল ওষুধের প্যাকেট চিনুন</h2>
 <p>দোকানে কেনার আগে প্যাকেট মিলিয়ে নিন: কোম্পানির নাম, সিল, রেজিস্ট্রেশন নম্বর ও মেয়াদ দেখুন। ছবিতে চাপ দিলে বড় দেখাবে।</p>
@@ -168,4 +168,36 @@ document.getElementById('go').onclick=async()=>{
   R.innerHTML=h;
  }catch(e){R.innerHTML=`<p class="warn">দুঃখিত, পরীক্ষা করা গেল না (${e.message})। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ১৬১২৩-এ কল করুন।</p>`}
 };
+// === Officer directory: district -> upazila -> union ===
+let GEO=null,OFF=null,cur={};
+const bnNum=s=>String(s).replace(/\d/g,x=>"০১২৩৪৫৬৭৮৯"[x]);
+async function loadGeo(){if(GEO)return;const[geo,off]=await Promise.all([
+ fetch('geo.json').then(r=>r.json()),fetch('officers.json').then(r=>r.json())]);GEO=geo;OFF=off;
+ const sd=document.getElementById('selDiv');
+ GEO.forEach((d,i)=>sd.add(new Option(d[0]+' বিভাগ',i)))}
+function fill(id,items,label){const s=document.getElementById(id);
+ s.innerHTML=`<option value="">${label}</option>`;
+ items.forEach((it,i)=>s.add(new Option(it[0],i)));s.disabled=false}
+document.getElementById('selDiv').onchange=async e=>{await loadGeo();
+ cur={div:GEO[+e.target.value]};fill('selDis',cur.div[2],'জেলা সিলেক্ট করুন');
+ document.getElementById('selUpa').disabled=true;document.getElementById('selUni').disabled=true};
+document.getElementById('selDis').onchange=e=>{cur.dis=cur.div[2][+e.target.value];
+ fill('selUpa',cur.dis[3],'উপজেলা সিলেক্ট করুন');document.getElementById('selUni').disabled=true};
+document.getElementById('selUpa').onchange=e=>{cur.upa=cur.dis[3][+e.target.value];
+ fill('selUni',cur.upa[3],'ইউনিয়ন সিলেক্ট করুন');showOfficers()};
+document.getElementById('selUni').onchange=e=>{cur.uni=cur.upa[3][+e.target.value];showOfficers()};
+function offList(title,recs,src){if(!recs||!recs.length)return'';
+ return `<h3>${title}</h3>`+recs.map(r=>
+ `<p class="off">${r[0]}<br><small>${r[1]}</small> — <a href="tel:${r[2]}">${bnNum(r[2])}</a></p>`).join('')+
+ (src?`<p><small>সূত্র: ${src}</small></p>`:'')}
+function showOfficers(){const R=document.getElementById('officerResult');let h='';
+ const up=OFF.upazila[cur.upa[2]],un=cur.uni?OFF.union[cur.uni[2]]:null;
+ if(cur.uni)h+=offList(cur.uni[0]+' ইউনিয়ন — উপ-সহকারী কৃষি কর্মকর্তা',un&&un.officers,un&&un.host);
+ if(up){h+=offList(cur.upa[0]+' উপজেলা কৃষি অফিস',up.officers,up.host);
+  h+=offList(cur.upa[0]+' উপজেলার উপ-সহকারী কৃষি কর্মকর্তাগণ',up.staff,up.host)}
+ if(!h)h='<p class="warn">এই এলাকার কর্মকর্তার নম্বর এখনো যাচাই করে যোগ করা হয়নি। ভুল নম্বর এড়াতে কৃষি কল সেন্টার <a href="tel:16123">১৬১২৩</a>-এ কল করুন।</p>';
+ else if(cur.uni&&!(un&&un.officers&&un.officers.length))
+  h='<p><small>এই ইউনিয়নের নির্দিষ্ট কর্মকর্তার নম্বর এখনো যাচাই হয়নি — নিচে উপজেলার কর্মকর্তাদের নম্বর দেওয়া হলো, অথবা ১৬১২৩-এ কল করুন।</small></p>'+h;
+ R.innerHTML=h}
+loadGeo();
 </script></body></html>
