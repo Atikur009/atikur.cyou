@@ -90,6 +90,13 @@ a{color:#0a6b32;font-weight:800}
 <p><a href="https://atikur.cyou">atikur.cyou</a></p></div></section>
 <div style="height:90px"></div>
 </main>
+<div id="busyModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,40,20,.55);z-index:99;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)">
+<div style="background:linear-gradient(145deg,#ffffff,#dcfce7);border-radius:24px;padding:30px 24px;max-width:330px;width:86%;text-align:center;box-shadow:0 24px 50px rgba(0,0,0,.45),inset 0 2px 0 #fff,inset 0 -4px 0 rgba(22,163,74,.35);transform:perspective(600px) rotateX(4deg)">
+<div style="font-size:52px;line-height:1">🌿</div>
+<p style="font-size:19px;font-weight:800;color:#14532d;margin:14px 0 8px">আমাদের অ্যাপ এখন অতিরিক্ত মানুষ ব্যবহার করতেছে</p>
+<p style="font-size:16px;color:#166534;margin:0 0 18px"><b id="busyCount">৫</b> সেকেন্ড পর আবার চেষ্টা করুন</p>
+<button class="btn" id="busyRetry" style="box-shadow:0 6px 0 #14532d,0 12px 20px rgba(0,0,0,.3)">আবার চেষ্টা করুন</button>
+</div></div>
 <div id="exitModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:flex;align-items:center;justify-content:center">
 <div style="background:#fff;border-radius:20px;padding:26px;max-width:320px;width:86%;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35)">
 <p style="font-size:19px;font-weight:700;margin:0 0 20px">আপনি কি সত্যিই অ্যাপটি বন্ধ করতে চান?</p>
@@ -145,7 +152,13 @@ window.addEventListener('popstate',e=>{
  show((e.state&&e.state.sec)||'home',false)});
 document.getElementById('exitNo').onclick=()=>{const m=document.getElementById('exitModal');m.classList.add('hidden');m.style.display='none'};
 document.getElementById('exitYes').onclick=()=>{if(window.AndroidApp&&AndroidApp.exitApp)AndroidApp.exitApp();else window.close()};
-history.replaceState({sec:'home'},'','#home');
+
+let busyTimer=null;
+function showBusy(){const m=document.getElementById('busyModal');m.classList.remove('hidden');m.style.display='flex';
+ let n=5;const bn=['০','১','২','৩','৪','৫'];document.getElementById('busyCount').textContent=bn[n];
+ clearInterval(busyTimer);busyTimer=setInterval(()=>{n--;if(n<=0){clearInterval(busyTimer);hideBusy();document.getElementById('go').click()}else document.getElementById('busyCount').textContent=bn[n]},1000)}
+function hideBusy(){const m=document.getElementById('busyModal');m.classList.add('hidden');m.style.display='none';clearInterval(busyTimer)}
+document.getElementById('busyRetry').onclick=()=>{hideBusy();document.getElementById('go').click()};history.replaceState({sec:'home'},'','#home');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
 
 const BN_M=["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"];
@@ -205,7 +218,7 @@ document.getElementById('go').onclick=async()=>{
   const r=await fetch(API_BASE+"/api/diagnose",{method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({crop,image:imgB64,days:+document.getElementById('days').value||null})});
   const d=await r.json();
-  if(!r.ok)throw new Error(d.error||"সার্ভার সমস্যা");
+  if(!r.ok){showBusy();R.innerHTML='';return}
   if(d.healthy){R.innerHTML='<p style="background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:16px;font-size:18px">✅ '+(d.note||'গাছটি সুস্থ আছে, রোগের লক্ষণ দেখা যাচ্ছে না।')+'<br>নিয়মিত পরিচর্যা চালিয়ে যান, কোনো ওষুধের দরকার নেই।</p>';return}
   if(d.mismatch){R.innerHTML='<p class="warn">⚠️ আপনার প্রদানকৃত ছবিটি নির্বাচিত ফসলের সাথে মিলছে না। ছবিতে দেখা যাচ্ছে: '+(d.detected||'অন্য কিছু')+'। অনুগ্রহ করে ফসলের তালিকা থেকে "'+(d.detected||'')+'" সিলেক্ট করে আবার ছবি আপলোড করুন।</p>';return}
   const conf={"নিশ্চিত":"#16a34a","সম্ভাব্য":"#d97706","অনিশ্চিত":"#dc2626"}[d.confidence]||"#555";
@@ -224,7 +237,7 @@ document.getElementById('go').onclick=async()=>{
    if(days&&days<d.chemical.phi_days)h+=`<p class="warn">⚠️ ফসল তুলতে বাকি ${days} দিন, কিন্তু এই ওষুধের অপেক্ষাকাল ${d.chemical.phi_days} দিন — এখন এই ওষুধ স্প্রে করবেন না।</p>`;
   }
   R.innerHTML=h;
- }catch(e){R.innerHTML=`<p class="warn">দুঃখিত, পরীক্ষা করা গেল না (${e.message})। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ১৬১২৩-এ কল করুন।</p>`}
+ }catch(e){showBusy();R.innerHTML=''})। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ১৬১২৩-এ কল করুন।</p>`}
 };
 // === Officer directory: district -> upazila -> union ===
 let GEO=null,OFF=null,cur={};
