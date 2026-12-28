@@ -46,8 +46,8 @@ body{padding-bottom:110px}
 <h1 style="margin:8px 0 2px">ফসলের ডাক্তার</h1>
 <div class="greet" id="greet"></div><div class="date" id="date"></div>
 </div>
-<div style="text-align:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:14px 16px;min-width:128px">
-<div id="bigClock" style="font-size:42px;font-weight:900;line-height:1.1;letter-spacing:1px">--:--</div>
+<div style="text-align:center;background:linear-gradient(145deg,rgba(255,213,79,.28),rgba(255,255,255,.10));border:2px solid rgba(255,213,79,.75);border-radius:22px;padding:16px 18px;min-width:138px;box-shadow:0 0 26px rgba(255,193,7,.45),inset 0 1px 0 rgba(255,255,255,.5)">
+<div id="bigClock" style="font-size:48px;font-weight:900;line-height:1.1;letter-spacing:1px;color:#ffe082;text-shadow:0 2px 14px rgba(255,193,7,.65)">--:--</div>
 <div id="clockSec" style="font-size:16px;font-weight:700;opacity:.9"></div>
 </div>
 </header>
@@ -195,7 +195,7 @@ function tick(){const d=new Date(),h=d.getHours();
  document.getElementById('greet').textContent=h<12?"শুভ সকাল":h<16?"শুভ দুপুর":h<19?"শুভ বিকেল":"শুভ সন্ধ্যা";
  const b=bnDate(d),bn=n=>String(n).replace(/\d/g,x=>"০১২৩৪৫৬৭৮৯"[x]);
  document.getElementById('date').textContent=
-  `${bn(b.day)} ${b.month} ${bn(b.year)} (${b.season}) · ${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${d.toLocaleTimeString('en-GB')}`+
+  `${bn(b.day)} ${b.month} ${bn(b.year)} (${b.season}) · ${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`+
   (d.getDay()===5?" · আজ জুমার দিন, সবাই নামাজ পড়ুন":"")}
 tick();setInterval(tick,1000);
 
