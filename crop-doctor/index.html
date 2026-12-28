@@ -56,13 +56,13 @@ body{padding-bottom:110px}
 
 </script>
 <main>
-<div id="weather" style="background:linear-gradient(135deg,#0b6e2f,#13a04a);color:#fff;border-radius:18px;padding:12px 14px;margin-bottom:14px;box-shadow:0 8px 20px rgba(0,0,0,.18)">
+<div id="weather" style="background:linear-gradient(135deg,#0b6e2f,#13a04a);color:#fff;border-radius:16px;padding:9px 12px;margin-bottom:12px;box-shadow:0 8px 20px rgba(0,0,0,.18)">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-<b style="font-size:18px">🌦️ আবহাওয়া</b>
+<b style="font-size:15px">🌦️ আবহাওয়া</b>
 <select id="wDistrict" style="border:0;border-radius:10px;padding:7px 10px;font-size:14px"></select>
 </div>
-<div id="wBody" style="margin-top:10px;font-size:15px;line-height:1.7">লোড হচ্ছে...</div>
-<div id="wDays" style="display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px"></div>
+<div id="wBody" style="margin-top:6px;font-size:13.5px;line-height:1.55">লোড হচ্ছে...</div>
+<div id="wDays" style="display:flex;gap:8px;margin-top:8px;overflow-x:auto;padding-bottom:4px"></div>
 </div>
 <section id="home"><h2>আপনার ফসল সিলেক্ট করুন <small>(261টি ফসল)</small></h2><input id="search" placeholder="🔍 ফসলের নাম খুঁজুন"><div id="cats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div><div class="grid" id="crops"></div></section>
 
@@ -332,13 +332,13 @@ async function loadWeather(){
   else if(rainToday>=1)advice='🌦️ আজ হালকা বৃষ্টি হতে পারে — স্প্রে করলে সকালে করুন।';
   else advice='✅ আজ স্প্রে ও মাঠের কাজের জন্য আবহাওয়া ভালো।';
   const rainPct=rainToday>=10?95:rainToday>=5?85:rainToday>=2?70:rainToday>=1?55:rainToday>=0.3?40:rainToday>0?25:5;
-  body.innerHTML=`<b style="font-size:26px">${BN(Math.round(now.air_temperature))}°C</b> <span style="font-size:18px">${symName(sym)}</span><br><span style="opacity:.92">আর্দ্রতা ${BN(Math.round(now.relative_humidity))}% · বাতাস ${BN(Math.round(now.wind_speed*3.6))} কিমি/ঘণ্টা</span><br><b>${advice}</b>
-  <div style="margin-top:12px;background:rgba(255,255,255,.22);border-radius:999px;height:14px;overflow:hidden"><div style="width:${rainPct}%;height:100%;background:linear-gradient(90deg,#38bdf8,#2563eb);border-radius:999px"></div></div>
-  <div style="margin-top:6px;font-size:17px">🌧️ আজ বৃষ্টির সম্ভাবনা: <b>${BN(rainPct)}%</b></div>`;
+  body.innerHTML=`<b style="font-size:21px">${BN(Math.round(now.air_temperature))}°C</b> <span style="font-size:15px">${symName(sym)}</span><br><span style="opacity:.92">আর্দ্রতা ${BN(Math.round(now.relative_humidity))}% · বাতাস ${BN(Math.round(now.wind_speed*3.6))} কিমি/ঘণ্টা</span><br><b>${advice}</b>
+  <div style="margin-top:12px;background:rgba(255,255,255,.22);border-radius:999px;height:9px;overflow:hidden"><div style="width:${rainPct}%;height:100%;background:linear-gradient(90deg,#38bdf8,#2563eb);border-radius:999px"></div></div>
+  <div style="margin-top:4px;font-size:14px">🌧️ আজ বৃষ্টির সম্ভাবনা: <b>${BN(rainPct)}%</b></div>`;
   const dayNames=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
   days.innerHTML=dates.map((date,i)=>{
    const dt=new Date(date+'T00:00:00');const v=byDay[date];
-   return `<div style="background:rgba(255,255,255,.16);border-radius:12px;padding:6px 8px;text-align:center;min-width:56px;font-size:12px;line-height:1.5"><b>${i===0?'আজ':dayNames[dt.getDay()]}</b><br>${symName(v.sym).split(' ')[0]}<br>${BN(Math.round(v.max))}°/${BN(Math.round(v.min))}°<br>🌧️ ${BN(v.rain.toFixed(1))}মিমি</div>`;
+   return `<div style="background:rgba(255,255,255,.16);border-radius:12px;padding:6px 8px;text-align:center;min-width:48px;font-size:11px;line-height:1.4"><b>${i===0?'আজ':dayNames[dt.getDay()]}</b><br>${symName(v.sym).split(' ')[0]}<br>${BN(Math.round(v.max))}°/${BN(Math.round(v.min))}°<br>🌧️ ${BN(v.rain.toFixed(1))}মিমি</div>`;
   }).join('');
  }catch(e){body.textContent='আবহাওয়া লোড হয়নি, ইন্টারনেট check করে আবার চেষ্টা করুন।'}
 }
