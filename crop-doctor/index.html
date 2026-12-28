@@ -71,8 +71,7 @@ body{padding-bottom:110px}
 <p>রোগা পাতার পরিষ্কার ছবি দিন। ফসল তুলতে আর কতদিন বাকি, লিখুন।</p>
 <input type="number" id="days" placeholder="ফসল তুলতে বাকি দিন (যেমন 14)">
 <div style="display:flex;gap:10px;flex-wrap:wrap">
-<label class="btn" style="flex:1;text-align:center">📷 ছবি তুলুন
-<input type="file" id="photoCam" accept="image/*" capture="environment" class="hidden"></label>
+<button type="button" class="btn" style="flex:1" onclick="openCam()">📷 ছবি তুলুন</button>
 <label class="btn alt" style="flex:1;text-align:center">🖼️ গ্যালারি থেকে দিন
 <input type="file" id="photo" accept="image/*" class="hidden"></label>
 </div>
@@ -408,6 +407,7 @@ function resultText(){
 }
 function speakResult(){
  const t=resultText();if(!t)return;
+ if(window.AndroidApp&&AndroidApp.speak){AndroidApp.speak(t);return}
  speechSynthesis.cancel();
  const u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';u.rate=.95;
  speechSynthesis.speak(u);
@@ -427,5 +427,21 @@ function tickClock(){
  document.getElementById('clockSec').textContent=bn(n.getSeconds())+' সেকেন্ড · '+ap;
 }
 tickClock();setInterval(tickClock,1000);
+
+
+function openCam(){
+ if(window.AndroidApp&&AndroidApp.openCamera){AndroidApp.openCamera()}
+ else{document.getElementById('photo').click()}
+}
+window.setCameraPhoto=function(b64){
+ const im=new Image();im.onload=()=>{
+  const c=document.createElement('canvas');
+  const sc=Math.min(1,900/Math.max(im.width,im.height));c.width=im.width*sc;c.height=im.height*sc;
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  imgB64=c.toDataURL('image/jpeg',.75).split(',')[1];
+  const p=document.getElementById('preview');p.src="data:image/jpeg;base64,"+imgB64;
+  document.getElementById('scanWrap').style.display='block';};
+ im.src="data:image/jpeg;base64,"+b64;
+};
 
 </script></body></html>
