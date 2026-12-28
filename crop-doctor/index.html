@@ -70,8 +70,12 @@ body{padding-bottom:110px}
 <div class="big" id="cropName"></div>
 <p>রোগা পাতার পরিষ্কার ছবি দিন। ফসল তুলতে আর কতদিন বাকি, লিখুন।</p>
 <input type="number" id="days" placeholder="ফসল তুলতে বাকি দিন (যেমন 14)">
-<label class="btn">📷 ছবি তুলুন / গ্যালারি থেকে দিন
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<label class="btn" style="flex:1;text-align:center">📷 ছবি তুলুন
+<input type="file" id="photoCam" accept="image/*" capture="environment" class="hidden"></label>
+<label class="btn alt" style="flex:1;text-align:center">🖼️ গ্যালারি থেকে দিন
 <input type="file" id="photo" accept="image/*" class="hidden"></label>
+</div>
 <img id="preview" class="preview hidden">
 <button class="btn alt" id="go">রোগ পরীক্ষা করুন</button>
 <div id="result"></div>
@@ -223,13 +227,15 @@ document.getElementById('medType').onchange=renderMeds;
 loadMedDB();
 
 let imgB64="";
-document.getElementById('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;
+const photoHandler=e=>{const f=e.target.files[0];if(!f)return;
  const im=new Image();im.onload=()=>{const c=document.createElement('canvas');
   const s=Math.min(1,900/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   imgB64=c.toDataURL('image/jpeg',.75).split(',')[1];
   const p=document.getElementById('preview');p.src="data:image/jpeg;base64,"+imgB64;p.classList.remove('hidden')};
  im.src=URL.createObjectURL(f)};
+document.getElementById('photo').onchange=photoHandler;
+document.getElementById('photoCam').onchange=photoHandler;
 
 document.getElementById('go').onclick=async()=>{
  const R=document.getElementById('result');
