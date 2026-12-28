@@ -76,7 +76,15 @@ body{padding-bottom:110px}
 <label class="btn alt" style="flex:1;text-align:center">🖼️ গ্যালারি থেকে দিন
 <input type="file" id="photo" accept="image/*" class="hidden"></label>
 </div>
-<img id="preview" class="preview hidden">
+<div id="scanWrap" style="position:relative;display:none">
+<img id="preview" class="preview" style="display:block">
+<div id="scanLine" style="display:none;position:absolute;left:0;right:0;height:5px;background:linear-gradient(90deg,transparent,#22c55e,#a3e635,#22c55e,transparent);box-shadow:0 0 18px #22c55e,0 0 40px rgba(34,197,94,.7);border-radius:99px;top:0"></div>
+<div id="scanGlow" style="display:none;position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 3px rgba(34,197,94,.8),inset 0 0 60px rgba(34,197,94,.35);pointer-events:none"></div>
+</div>
+<style>@keyframes scanMove{0%{top:2%}50%{top:96%}100%{top:2%}}
+@keyframes scanPulse{0%,100%{opacity:.55}50%{opacity:1}}
+#scanLine{animation:scanMove 1.6s ease-in-out infinite}
+#scanGlow{animation:scanPulse 1.2s ease-in-out infinite}</style>
 <button class="btn alt" id="go">রোগ পরীক্ষা করুন</button>
 <div id="result"></div>
 </div></section>
@@ -232,7 +240,7 @@ const photoHandler=e=>{const f=e.target.files[0];if(!f)return;
   const s=Math.min(1,900/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   imgB64=c.toDataURL('image/jpeg',.75).split(',')[1];
-  const p=document.getElementById('preview');p.src="data:image/jpeg;base64,"+imgB64;p.classList.remove('hidden')};
+  const p=document.getElementById('preview');p.src="data:image/jpeg;base64,"+imgB64;document.getElementById('scanWrap').style.display='block'};
  im.src=URL.createObjectURL(f)};
 document.getElementById('photo').onchange=photoHandler;
 document.getElementById('photoCam').onchange=photoHandler;
@@ -240,11 +248,15 @@ document.getElementById('photoCam').onchange=photoHandler;
 document.getElementById('go').onclick=async()=>{
  const R=document.getElementById('result');
  if(!imgB64){R.innerHTML='<p class="warn">আগে ছবি দিন।</p>';return}
- R.innerHTML='<p>পরীক্ষা চলছে…</p>';
+ R.innerHTML='<p style="font-size:18px;font-weight:800;color:#0a6b32">🔍 ছবি পরীক্ষা চলছে…</p>';
+ document.getElementById('scanLine').style.display='block';
+ document.getElementById('scanGlow').style.display='block';
  try{
   const r=await fetch(API_BASE+"/api/diagnose",{method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({crop,image:imgB64,days:+document.getElementById('days').value||null})});
   const d=await r.json();
+  document.getElementById('scanLine').style.display='none';
+  document.getElementById('scanGlow').style.display='none';
   if(!r.ok){showBusy();R.innerHTML='';return}
   if(d.healthy){R.innerHTML='<p style="background:#dcfce7;border:2px solid #16a34a;border-radius:14px;padding:16px;font-size:18px">✅ '+(d.note||'গাছটি সুস্থ আছে, রোগের লক্ষণ দেখা যাচ্ছে না।')+'<br>নিয়মিত পরিচর্যা চালিয়ে যান, কোনো ওষুধের দরকার নেই।</p>';return}
   if(d.mismatch){R.innerHTML='<p class="warn">⚠️ আপনার প্রদানকৃত ছবিটি নির্বাচিত ফসলের সাথে মিলছে না। ছবিতে দেখা যাচ্ছে: '+(d.detected||'অন্য কিছু')+'। অনুগ্রহ করে ফসলের তালিকা থেকে "'+(d.detected||'')+'" সিলেক্ট করে আবার ছবি আপলোড করুন।</p>';return}
@@ -269,7 +281,7 @@ document.getElementById('go').onclick=async()=>{
   R.innerHTML=h;
   window._lastResult={crop,disease:d.disease,cause:d.cause||'',natural:d.natural||[],chem:d.chemical||null};
   saveHistory(crop,d.disease);
- }catch(e){showBusy();R.innerHTML=''}
+ }catch(e){document.getElementById('scanLine').style.display='none';document.getElementById('scanGlow').style.display='none';showBusy();R.innerHTML=''}
 };
 // === Officer directory: district -> upazila -> union ===
 let GEO=null,OFF=null,cur={};
