@@ -24,7 +24,7 @@ img.preview{width:100%;border-radius:18px;margin:10px 0}
 .badge{display:inline-block;padding:5px 14px;border-radius:999px;color:#fff;font-weight:800}
 .warn{background:#fee2e2;border:2px solid #ef4444;color:#991b1b;padding:14px;border-radius:16px;font-weight:700}
 nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;box-shadow:0 12px 28px rgba(0,0,0,.22);display:flex;justify-content:space-between;gap:2px;padding:8px;z-index:50;width:98vw;box-sizing:border-box}
-nav button{border:0;background:transparent;font-size:15px;font-weight:800;padding:10px 2px;border-radius:999px;color:#0a5a2c;cursor:pointer;white-space:nowrap;flex:1}
+nav button{border:0;background:transparent;font-size:14px;font-weight:800;padding:10px 2px;border-radius:999px;color:#0a5a2c;cursor:pointer;white-space:nowrap;flex:1}
 nav button.on{background:#0a6b32;color:#fff}
 .hidden{display:none} .big{font-size:24px;font-weight:800}
 a{color:#0a6b32;font-weight:800}
@@ -72,7 +72,7 @@ body{padding-bottom:110px}
 <p>🌱 কৃষি কল সেন্টার: <a href="tel:16123">১৬১২৩</a></p>
 <p>🐄 প্রাণিসম্পদ: <a href="tel:16358">১৬৩৫৮</a></p>
 <p>🌪️ দুর্যোগ: <a href="tel:1090">১০৯০</a></p>
-<p><span style="font-size:30px;vertical-align:-6px">☎️</span> জাতীয় সেবা: <a href="tel:333">৩৩৩</a> · জরুরি: <a href="tel:999">৯৯৯</a></p>
+<p><span style="font-size:20px;vertical-align:-3px">☎️</span> জাতীয় সেবা: <a href="tel:333">৩৩৩</a> · জরুরি: <a href="tel:999">৯৯৯</a></p>
 </div>
 <div class="card"><h2>আপনার এলাকার কৃষি কর্মকর্তা</h2>
 <p>বিভাগ → জেলা → উপজেলা → ইউনিয়ন সিলেক্ট করুন, কর্মকর্তার নম্বর দেখাবে।</p>
@@ -86,7 +86,7 @@ body{padding-bottom:110px}
 <p>দোকানে কেনার আগে প্যাকেট মিলিয়ে নিন: কোম্পানির নাম, সিল, রেজিস্ট্রেশন নম্বর ও মেয়াদ দেখুন। ছবিতে চাপ দিলে বড় দেখাবে।</p>
 <div class="medgrid" id="meds"></div></div></section>
 
-<section id="medsearch" class="hidden"><div class="card"><h2><span style="font-size:30px;vertical-align:-6px">💊</span> ওষুধ খুঁজুন</h2>
+<section id="medsearch" class="hidden"><div class="card"><h2><span style="font-size:20px;vertical-align:-3px">💊</span> ওষুধ খুঁজুন</h2>
 <p>বাংলাদেশে নিবন্ধিত <b id="medCount"></b> ওষুধের তথ্য — নাম, মূল উপাদান বা কোম্পানি লিখে খুঁজুন। যেখানে তথ্য যাচাই করা যায়নি সেখানে ফাঁকা রাখা হয়েছে; লেবেলের নির্দেশই শেষ কথা।</p>
 <input id="medQ" placeholder="🔍 ওষুধের নাম / উপাদান / কোম্পানি" style="width:100%;padding:14px;font-size:18px;border:2px solid #bfe0cc;border-radius:14px;margin-bottom:10px">
 <select id="medType" class="sel"><option value="">সব ধরনের ওষুধ</option><option>কীটনাশক</option><option>ছত্রাকনাশক</option><option>আগাছানাশক</option><option>মাকড়নাশক</option><option>ইঁদুরনাশক</option><option>অন্যান্য</option></select>
@@ -108,7 +108,7 @@ body{padding-bottom:110px}
 <button class="btn" id="busyRetry" style="box-shadow:0 6px 0 #14532d,0 12px 20px rgba(0,0,0,.3)">আবার চেষ্টা করুন</button>
 </div></div>
 <section id="tools" class="hidden">
-<h2><span style="font-size:30px;vertical-align:-6px">🧰</span> কৃষক সেবা</h2>
+<h2><span style="font-size:20px;vertical-align:-3px">🧰</span> কৃষক সেবা</h2>
 <div class="card"><h3>🌱 সার হিসাব</h3>
 <p>ফসল আর জমির পরিমাণ দিন, কতটুকু সার লাগবে হিসাব করে দেবে।</p>
 <select id="fertCrop" style="width:100%;padding:12px;font-size:17px;border:2px solid #bfe0cc;border-radius:12px;margin-bottom:10px"></select>
@@ -124,10 +124,10 @@ body{padding-bottom:110px}
 <div id="histOut" style="font-size:16px;line-height:1.8">এখনো কোনো পরীক্ষা করা হয়নি।</div></div>
 </section>
 <nav>
-<button data-s="home" class="on"><span style="font-size:30px;vertical-align:-6px">🏠</span> হোম</button>
-<button data-s="medsearch"><span style="font-size:30px;vertical-align:-6px">💊</span> ওষুধ</button>
-<button data-s="tools"><span style="font-size:30px;vertical-align:-6px">🧰</span> সেবা</button><button data-s="help"><span style="font-size:30px;vertical-align:-6px">☎️</span> জরুরি</button>
-<button data-s="about"><span style="font-size:30px;vertical-align:-6px">ℹ️</span> আরো জানুন</button>
+<button data-s="home" class="on"><span style="font-size:20px;vertical-align:-3px">🏠</span> হোম</button>
+<button data-s="medsearch"><span style="font-size:20px;vertical-align:-3px">💊</span> ওষুধ</button>
+<button data-s="tools"><span style="font-size:20px;vertical-align:-3px">🧰</span> সেবা</button><button data-s="help"><span style="font-size:20px;vertical-align:-3px">☎️</span> জরুরি</button>
+<button data-s="about"><span style="font-size:20px;vertical-align:-3px">ℹ️</span> আরো জানুন</button>
 </nav>
 <script>
 // === CONFIG: backend API address (single value to change) ===
