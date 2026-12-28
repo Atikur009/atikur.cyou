@@ -54,19 +54,35 @@ async function loadWeather(){
  const d=DIST[wSel.value];localStorage.setItem('wDistrict',wSel.value);
  const body=document.getElementById('wBody'),days=document.getElementById('wDays');
  body.textContent='লোড হচ্ছে...';days.innerHTML='';
+ const SYM={clearsky:'☀️ পরিষ্কার আকাশ',fair:'🌤️ হালকা মেঘ',partlycloudy:'⛅ আংশিক মেঘলা',cloudy:'☁️ মেঘলা',fog:'🌫️ কুয়াশা',lightrain:'🌦️ হালকা বৃষ্টি',rain:'🌧️ বৃষ্টি',heavyrain:'🌧️ ভারী বৃষ্টি',lightrainshowers:'🌦️ হালকা বৃষ্টি',rainshowers:'🌧️ বৃষ্টি',heavyrainshowers:'⛈️ ভারী বৃষ্টি',rainandthunder:'⛈️ বজ্রসহ বৃষ্টি',heavyrainandthunder:'⛈️ বজ্রসহ বৃষ্টি',lightrainandthunder:'⛈️ বজ্রসহ বৃষ্টি'};
+ const symName=code=>SYM[(code||'').replace(/_(day|night|polartwilight)$/,'')]||'🌤️';
  try{
-  const u=`https://api.open-meteo.com/v1/forecast?latitude=${d[1]}&longitude=${d[2]}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum&timezone=Asia%2FDhaka&forecast_days=7`;
-  const r=await fetch(u);const j=await r.json();const c=j.current,dy=j.daily;
-  const rainToday=dy.precipitation_probability_max[0];
+  const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${d[1]}&lon=${d[2]}`);
+  const j=await r.json();const ts=j.properties.timeseries;
+  const now=ts[0].data.instant.details;
+  const sym=ts[0].data.next_1_hours?ts[0].data.next_1_hours.summary.symbol_code:'';
+  const byDay={};
+  ts.forEach(t=>{
+   const date=new Date(t.time).toLocaleDateString('en-CA',{timeZone:'Asia/Dhaka'});
+   const det=t.data.instant.details;
+   if(!byDay[date])byDay[date]={max:-99,min:99,rain:0,sym:''};
+   byDay[date].max=Math.max(byDay[date].max,det.air_temperature);
+   byDay[date].min=Math.min(byDay[date].min,det.air_temperature);
+   const nx=t.data.next_1_hours||t.data.next_6_hours;
+   if(nx){if(t.data.next_1_hours)byDay[date].rain+=nx.details.precipitation_amount||0;
+    if(!byDay[date].sym)byDay[date].sym=nx.summary.symbol_code;}
+  });
+  const dates=Object.keys(byDay).sort().slice(0,7);
+  const rainToday=byDay[dates[0]].rain;
   let advice='';
-  if(rainToday>=60)advice='⚠️ আজ বৃষ্টির সম্ভাবনা বেশি — ওষুধ স্প্রে করা থেকে বিরত থাকুন, স্প্রে ধুয়ে যাবে।';
-  else if(rainToday>=30)advice='🌦️ আজ হালকা বৃষ্টি হতে পারে — স্প্রে করলে সকালে করুন।';
+  if(rainToday>=5)advice='⚠️ আজ বৃষ্টি হবে — ওষুধ স্প্রে করা থেকে বিরত থাকুন, স্প্রে ধুয়ে যাবে।';
+  else if(rainToday>=1)advice='🌦️ আজ হালকা বৃষ্টি হতে পারে — স্প্রে করলে সকালে করুন।';
   else advice='✅ আজ স্প্রে ও মাঠের কাজের জন্য আবহাওয়া ভালো।';
-  body.innerHTML=`<b style="font-size:26px">${BN(Math.round(c.temperature_2m))}°C</b> ${WMO[c.weather_code]||''}<br>আর্দ্রতা: ${BN(c.relative_humidity_2m)}% &nbsp; বাতাস: ${BN(Math.round(c.wind_speed_10m))} কিমি/ঘণ্টা<br>আজ বৃষ্টির সম্ভাবনা: ${BN(rainToday)}%<br><b>${advice}</b>`;
+  body.innerHTML=`<b style="font-size:26px">${BN(Math.round(now.air_temperature))}°C</b> ${symName(sym)}<br>আর্দ্রতা: ${BN(Math.round(now.relative_humidity))}% &nbsp; বাতাস: ${BN(Math.round(now.wind_speed*3.6))} কিমি/ঘণ্টা<br>আজ বৃষ্টি: ${BN(rainToday.toFixed(1))} মিমি<br><b>${advice}</b>`;
   const dayNames=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
-  days.innerHTML=dy.time.map((t,i)=>{
-   const dt=new Date(t+'T00:00:00');
-   return `<div style="background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;text-align:center;min-width:64px;font-size:13px;line-height:1.6"><b>${i===0?'আজ':dayNames[dt.getDay()]}</b><br>${(WMO[dy.weather_code[i]]||'').split(' ')[0]}<br>${BN(Math.round(dy.temperature_2m_max[i]))}°/${BN(Math.round(dy.temperature_2m_min[i]))}°<br>🌧️ ${BN(dy.precipitation_probability_max[i])}%</div>`;
+  days.innerHTML=dates.map((date,i)=>{
+   const dt=new Date(date+'T00:00:00');const v=byDay[date];
+   return `<div style="background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;text-align:center;min-width:64px;font-size:13px;line-height:1.6"><b>${i===0?'আজ':dayNames[dt.getDay()]}</b><br>${symName(v.sym).split(' ')[0]}<br>${BN(Math.round(v.max))}°/${BN(Math.round(v.min))}°<br>🌧️ ${BN(v.rain.toFixed(1))}মিমি</div>`;
   }).join('');
  }catch(e){body.textContent='আবহাওয়া লোড হয়নি, ইন্টারনেট check করে আবার চেষ্টা করুন।'}
 }
