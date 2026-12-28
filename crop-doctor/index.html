@@ -107,10 +107,26 @@ a{color:#0a6b32;font-weight:800}
 <p style="font-size:16px;color:#166534;margin:0 0 18px"><b id="busyCount">৫</b> সেকেন্ড পর আবার চেষ্টা করুন</p>
 <button class="btn" id="busyRetry" style="box-shadow:0 6px 0 #14532d,0 12px 20px rgba(0,0,0,.3)">আবার চেষ্টা করুন</button>
 </div></div>
+<section id="tools" class="hidden">
+<h2>🧰 কৃষক সেবা</h2>
+<div class="card"><h3>🌱 সার হিসাব</h3>
+<p>ফসল আর জমির পরিমাণ দিন, কতটুকু সার লাগবে হিসাব করে দেবে।</p>
+<select id="fertCrop" style="width:100%;padding:12px;font-size:17px;border:2px solid #bfe0cc;border-radius:12px;margin-bottom:10px"></select>
+<input id="fertLand" type="number" placeholder="জমি কত শতাংশ?" style="width:100%;padding:12px;font-size:17px;border:2px solid #bfe0cc;border-radius:12px;margin-bottom:10px;box-sizing:border-box">
+<button class="btn" id="fertGo">হিসাব করুন</button>
+<div id="fertOut" style="margin-top:12px;font-size:17px;line-height:1.8"></div>
+<p><small>আনুমানিক হিসাব। মাটি পরীক্ষা করে সার দিলে সবচেয়ে ভালো ফল পাবেন।</small></p></div>
+<div class="card"><h3>📅 ফসল ক্যালেন্ডার</h3>
+<p>মাস বেছে নিন, ওই মাসে কোন ফসল বোনা যায় দেখুন।</p>
+<select id="calMonth" style="width:100%;padding:12px;font-size:17px;border:2px solid #bfe0cc;border-radius:12px;margin-bottom:10px"></select>
+<div id="calOut" style="font-size:17px;line-height:1.9"></div></div>
+<div class="card"><h3>🕘 আমার পরীক্ষার ইতিহাস</h3>
+<div id="histOut" style="font-size:16px;line-height:1.8">এখনো কোনো পরীক্ষা করা হয়নি।</div></div>
+</section>
 <nav>
 <button data-s="home" class="on">🏠 হোম</button>
 <button data-s="medsearch">💊 ওষুধ</button>
-<button data-s="help">☎️ কৃষি সেবা</button>
+<button data-s="tools">🧰 সেবা</button><button data-s="help">☎️ কৃষি সেবা</button>
 <button data-s="about">ℹ️ আরো জানুন</button>
 </nav>
 <script>
@@ -144,7 +160,7 @@ function medPhotos(active,brands){const t=((active||"")+" "+(brands||"")).toLowe
  if(!hit.length)return '<p>এই ওষুধের প্যাকেটের ছবি এখনো যোগ হয়নি — কেনার আগে কোম্পানির নাম, সিল ও রেজিস্ট্রেশন নম্বর মিলিয়ে নিন।</p>';
  return '<div class="medgrid">'+hit.slice(0,4).map(m=>`<div class="med"><img src="meds/${m.file}" alt="${m.brand}"><b>${m.name_bn} (${m.brand})</b><small>${m.company}<br>${m.active_ingredient}</small></div>`).join("")+'</div>'}
 let curSec='home';
-function show(id,push=true){['home','diag','medsearch','help','about'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
+function show(id,push=true){['home','diag','medsearch','tools','help','about'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));window.scrollTo(0,0);
  if(push&&id!==curSec)history.pushState({sec:id},'', '#'+id);
  curSec=id}
@@ -232,7 +248,12 @@ document.getElementById('go').onclick=async()=>{
    const days=+document.getElementById('days').value;
    if(days&&days<d.chemical.phi_days)h+=`<p class="warn">⚠️ ফসল তুলতে বাকি ${days} দিন, কিন্তু এই ওষুধের অপেক্ষাকাল ${d.chemical.phi_days} দিন — এখন এই ওষুধ স্প্রে করবেন না।</p>`;
   }
+  h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+   <button class="btn" onclick="speakResult()">🔊 শুনুন</button>
+   <button class="btn alt" onclick="shareResult()">📤 শেয়ার করুন</button></div>`;
   R.innerHTML=h;
+  window._lastResult={crop,disease:d.disease,cause:d.cause||'',natural:d.natural||[],chem:d.chemical||null};
+  saveHistory(crop,d.disease);
  }catch(e){showBusy();R.innerHTML=''}
 };
 // === Officer directory: district -> upazila -> union ===
@@ -267,7 +288,7 @@ function showOfficers(){const R=document.getElementById('officerResult');let h='
   h='<p><small>এই ইউনিয়নের নির্দিষ্ট কর্মকর্তার নম্বর এখনো যাচাই হয়নি — নিচে উপজেলার কর্মকর্তাদের নম্বর দেওয়া হলো, অথবা ১৬১২৩-এ কল করুন।</small></p>'+h;
  R.innerHTML=h}
 loadGeo();
-const DIST=[["ঢাকা",23.81,90.41],["গাজীপুর",24.0,90.42],["নারায়ণগঞ্জ",23.62,90.5],["টাঙ্গাইল",24.25,89.92],["কিশোরগঞ্জ",24.44,90.78],["মানিকগঞ্জ",23.86,90.0],["মুন্সীগঞ্জ",23.54,90.53],["নরসিংদী",23.92,90.72],["ফরিদপুর",23.6,89.84],["গোপালগঞ্জ",23.0,89.83],["মাদারীপুর",23.16,90.19],["রাজবাড়ী",23.76,89.64],["শরীয়তপুর",23.24,90.35],["চট্টগ্রাম",22.36,91.78],["কক্সবাজার",21.45,91.97],["কুমিল্লা",23.46,91.18],["ব্রাহ্মণবাড়িয়া",23.96,91.11],["চাঁদপুর",23.23,90.67],["লক্ষ্মীপুর",22.94,90.84],["নোয়াখালী",22.87,91.1],["ফেনী",23.02,91.4],["খাগড়াছড়ি",23.12,91.98],["রাঙ্গামাটি",22.65,92.18],["বান্দরবান",22.2,92.22],["রাজশাহী",24.37,88.6],["বগুড়া",24.85,89.37],["পাবনা",24.01,89.24],["সিরাজগঞ্জ",24.45,89.7],["নাটোর",24.42,88.98],["নওগাঁ",24.81,88.94],["চাঁপাইনবাবগঞ্জ",24.6,88.27],["জয়পুরহাট",25.1,89.02],["খুলনা",22.82,89.55],["যশোর",23.17,89.21],["সাতক্ষীরা",22.72,89.07],["বাগেরহাট",22.65,89.79],["ঝিনাইদহ",23.55,89.17],["কুষ্টিয়া",23.9,89.12],["মাগুরা",23.49,89.42],["নড়াইল",23.17,89.51],["চুয়াডাঙ্গা",23.64,88.84],["মেহেরপুর",23.76,88.63],["বরিশাল",22.7,90.36],["ভোলা",22.68,90.65],["পটুয়াখালী",22.36,90.33],["পিরোজপুর",22.58,90.0],["বরগুনা",22.16,90.13],["ঝালকাঠি",22.64,90.2],["সিলেট",24.9,91.87],["হবিগঞ্জ",24.38,91.41],["মৌলভীবাজার",24.48,91.78],["সুনামগঞ্জ",25.07,91.4],["রংপুর",25.74,89.25],["দিনাজপুর",25.63,88.63],["কুড়িগ্রাম",25.81,89.64],["গাইবান্ধা",25.33,89.54],["লালমনিরহাট",25.92,89.45],["নীলফামারী",25.93,88.86],["পঞ্চগড়",26.34,88.55],["ঠাকুরগাঁও",26.03,88.46],["ময়মনসিংহ",24.75,90.4],["জামালপুর",24.94,89.94],["নেত্রকোণা",24.88,90.73],["শেরপুর",25.02,90.02]];
+const DIST=[["ঢাকা",23.81,90.41],["গাজীপুর",24.0,90.42],["নারায়ণগঞ্জ",23.62,90.5],["টাঙ্গাইল",24.25,89.92],["কিশোরগঞ্জ",24.44,90.78],["মানিকগঞ্জ",23.86,90.0],["মুন্সীগঞ্জ",23.54,90.53],["নরসিংদী",23.92,90.72],["ফরিদপুর",23.6,89.84],["গোপালগঞ্জ",23.0,89.83],["মাদারীপুর",23.16,90.19],["রাজবাড়ী",23.76,89.64],["শরীয়তপুর",23.24,90.35],["চট্টগ্রাম",22.36,91.78],["কক্সবাজার",21.45,91.97],["কুমিল্লা",23.46,91.18],["ব্রাহ্মণবাড়িয়া",23.96,91.11],["চাঁদপুর",23.23,90.67],["লক্ষ্মীপুর",22.94,90.84],["নোয়াখালী",22.87,91.1],["ফেনী",23.02,91.4],["খাগড়াছড়ি",23.12,91.98],["রাঙ্গামাটি",22.65,92.18],["বান্দরবান",22.2,92.22],["রাজশাহী",24.37,88.6],["বগুড়া",24.85,89.37],["পাবনা",24.01,89.24],["সিরাজগঞ্জ",24.45,89.7],["নাটোর",24.42,88.98],["নওগাঁ",24.81,88.94],["চাঁপাইনবাবগঞ্জ",24.6,88.27],["জয়পুরহাট",25.1,89.02],["খুলনা",22.82,89.55],["যশোর",23.17,89.21],["সাতক্ষীরা",22.72,89.07],["বাগেরহাট",22.65,89.79],["ঝিনাইদহ",23.55,89.17],["কুষ্টিয়া",23.9,89.12],["মাগুরা",23.49,89.42],["নড়াইল",23.17,89.51],["চুয়াডাঙ্গা",23.64,88.84],["মেহেরপুর",23.76,88.63],["বরিশাল",22.7,90.36],["ভোলা",22.68,90.65],["পটুয়াখালী",22.36,90.33],["পিরোজপুর",22.58,90.0],["বরগুনা",22.16,90.13],["ঝালকাঠি",22.64,90.2],["সিলেট",24.9,91.87],["হবিগঞ্জ",24.38,91.41],["মৌলভীবাজার",24.48,91.78],["সুনামগঞ্জ",25.07,91.4],["রংপুর",25.74,89.25],["দিনাজপুর",25.63,88.63],["কুড়িগ্রাম",25.81,89.64],["গাইবান্ধা",25.33,89.54],["লালমনিরহাট",25.92,89.45],["নীলফামারী",25.93,88.86],["পঞ্চগড়",26.34,88.55],["ঠাকুরগাঁও",26.03,88.46],["ময়মনসিংহ",24.75,90.4],["জামালপুর",24.94,89.94],["নেত্রকোণা",24.88,90.73],["শেরপুর",25.02,90.02],["কলকাতা (ভারত)",22.57,88.36],["হাওড়া (ভারত)",22.59,88.31],["হুগলি (ভারত)",22.9,88.39],["নদিয়া (ভারত)",23.47,88.56],["মুর্শিদাবাদ (ভারত)",24.18,88.27],["মালদা (ভারত)",25.01,88.14],["শিলিগুড়ি (ভারত)",26.73,88.4],["জলপাইগুড়ি (ভারত)",26.52,88.72],["কোচবিহার (ভারত)",26.32,89.45],["বর্ধমান (ভারত)",23.23,87.86],["মেদিনীপুর (ভারত)",22.43,87.32],["বাঁকুড়া (ভারত)",23.23,87.07],["পুরুলিয়া (ভারত)",23.33,86.37],["বীরভূম (ভারত)",23.91,87.53]];
 const wSel=document.getElementById('wDistrict');
 DIST.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=d[0];wSel.appendChild(o)});
 const savedW=localStorage.getItem('wDistrict');wSel.value=savedW!==null?savedW:52;
@@ -310,4 +331,61 @@ async function loadWeather(){
  }catch(e){body.textContent='আবহাওয়া লোড হয়নি, ইন্টারনেট check করে আবার চেষ্টা করুন।'}
 }
 wSel.addEventListener('change',loadWeather);loadWeather();
+
+// === Tools: fertilizer, calendar, history, voice, share ===
+const FERT=[["বোরো ধান",1.05,.45,.4],["আমন ধান",.8,.35,.3],["গম",.9,.6,.35],["ভুট্টা",1.4,.7,.5],["আলু",1.2,.8,.9],["পেঁয়াজ",.9,.7,.6],["মরিচ",1.0,.6,.6],["টমেটো",1.1,.7,.7],["বেগুন",1.0,.6,.6],["সরিষা",.7,.5,.3],["শিম/বরবটি",.4,.5,.4],["কুমড়া/লাউ",.8,.5,.5]];
+const fc=document.getElementById('fertCrop');
+FERT.forEach((f,i)=>fc.add(new Option(f[0],i)));
+document.getElementById('fertGo').onclick=()=>{
+ const land=+document.getElementById('fertLand').value;const f=FERT[fc.value];
+ const out=document.getElementById('fertOut');
+ if(!land){out.textContent='জমির পরিমাণ লিখুন।';return}
+ const kg=v=>BN((v*land).toFixed(1));
+ out.innerHTML=`<b>${f[0]}</b> — ${BN(land)} শতাংশ জমির জন্য:<br>ইউরিয়া: <b>${kg(f[1])} কেজি</b><br>টিএসপি: <b>${kg(f[2])} কেজি</b><br>এমওপি (পটাশ): <b>${kg(f[3])} কেজি</b><br><small>ইউরিয়া একবারে না দিয়ে ২-৩ কিস্তিতে দিন।</small>`;
+};
+const CAL=[["জানুয়ারি","বোরো ধান রোপণ, আলু তোলা, সরিষা তোলা, গ্রীষ্মকালীন সবজির বীজতলা"],
+["ফেব্রুয়ারি","বোরো পরিচর্যা, মুগ ডাল বোনা, গ্রীষ্মের সবজি (ঢেঁড়স, করলা, শসা) বোনা"],
+["মার্চ","আউশ ধান বোনা, পাট বোনা, ভুট্টা তোলা, আমের মুকুল পরিচর্যা"],
+["এপ্রিল","আউশ ও পাট পরিচর্যা, গ্রীষ্মকালীন সবজি তোলা, আদা-হলুদ রোপণ"],
+["মে","আমন ধানের বীজতলা, পাট কাটা শুরু, লিচু-আম পাকা"],
+["জুন","আমন রোপণ, বর্ষাকালীন সবজি, মাছের পোনা ছাড়া"],
+["জুলাই","আমন পরিচর্যা, পাট কাটা, শাক-সবজি বোনা"],
+["আগস্ট","আমন আগাছা পরিষ্কার, শীতকালীন সবজির বীজতলা শুরু"],
+["সেপ্টেম্বর","শীতের সবজি (ফুলকপি, বাঁধাকপি, টমেটো) বীজতলা, সরিষার জমি তৈরি"],
+["অক্টোবর","সরিষা, গমের জমি তৈরি, শীতের সবজি রোপণ, আমন কাটা শুরু"],
+["নভেম্বর","আমন ধান কাটা, গম, সরিষা, আলু, পেঁয়াজ বোনা"],
+["ডিসেম্বর","বোরো বীজতলা, গম-সরিষা পরিচর্যা, শীতের সবজি তোলা"]];
+const cm=document.getElementById('calMonth');
+CAL.forEach((c,i)=>cm.add(new Option(c[0],i)));
+cm.value=new Date().getMonth();
+const showCal=()=>{document.getElementById('calOut').innerHTML=`<b>${CAL[cm.value][0]}:</b> ${CAL[cm.value][1]}`};
+cm.onchange=showCal;showCal();
+function saveHistory(crop,disease){
+ try{const h=JSON.parse(localStorage.getItem('hist')||'[]');
+ h.unshift({crop,disease,date:new Date().toLocaleDateString('bn-BD')});
+ localStorage.setItem('hist',JSON.stringify(h.slice(0,20)));renderHistory()}catch(e){}
+}
+function renderHistory(){
+ try{const h=JSON.parse(localStorage.getItem('hist')||'[]');
+ if(h.length)document.getElementById('histOut').innerHTML=h.map(x=>`• ${x.date} — ${x.crop}: <b>${x.disease}</b>`).join('<br>')}catch(e){}
+}
+renderHistory();
+function resultText(){
+ const r=window._lastResult;if(!r)return'';
+ let t=`ফসল: ${r.crop}. রোগ: ${r.disease}. ${r.cause} প্রাকৃতিক উপায়: ${r.natural.join('. ')}`;
+ if(r.chem)t+=` ওষুধ: ${r.chem.brands}. মাত্রা: ${r.chem.dose}. ফসল তোলার অন্তত ${r.chem.phi_days} দিন আগে শেষ স্প্রে করুন।`;
+ return t;
+}
+function speakResult(){
+ const t=resultText();if(!t)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';u.rate=.95;
+ speechSynthesis.speak(u);
+}
+function shareResult(){
+ const t=resultText()+'\n\nফসলের ডাক্তার অ্যাপ: https://atikur.cyou/crop-doctor/';
+ if(navigator.share)navigator.share({text:t}).catch(()=>{});
+ else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+
 </script></body></html>
