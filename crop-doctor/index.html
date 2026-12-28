@@ -331,7 +331,10 @@ async function loadWeather(){
   if(rainToday>=5)advice='⚠️ আজ বৃষ্টি হবে — ওষুধ স্প্রে করা থেকে বিরত থাকুন, স্প্রে ধুয়ে যাবে।';
   else if(rainToday>=1)advice='🌦️ আজ হালকা বৃষ্টি হতে পারে — স্প্রে করলে সকালে করুন।';
   else advice='✅ আজ স্প্রে ও মাঠের কাজের জন্য আবহাওয়া ভালো।';
-  body.innerHTML=`<b style="font-size:26px">${BN(Math.round(now.air_temperature))}°C</b> ${symName(sym)}<br>আর্দ্রতা: ${BN(Math.round(now.relative_humidity))}% &nbsp; বাতাস: ${BN(Math.round(now.wind_speed*3.6))} কিমি/ঘণ্টা<br>আজ বৃষ্টি: ${BN(rainToday.toFixed(1))} মিমি<br><b>${advice}</b>`;
+  const rainPct=rainToday>=10?95:rainToday>=5?85:rainToday>=2?70:rainToday>=1?55:rainToday>=0.3?40:rainToday>0?25:5;
+  body.innerHTML=`<b style="font-size:30px">${BN(Math.round(now.air_temperature))}°C</b> <span style="font-size:18px">${symName(sym)}</span><br><span style="opacity:.92">আর্দ্রতা ${BN(Math.round(now.relative_humidity))}% · বাতাস ${BN(Math.round(now.wind_speed*3.6))} কিমি/ঘণ্টা</span><br><b>${advice}</b>
+  <div style="margin-top:12px;background:rgba(255,255,255,.22);border-radius:999px;height:14px;overflow:hidden"><div style="width:${rainPct}%;height:100%;background:linear-gradient(90deg,#38bdf8,#2563eb);border-radius:999px"></div></div>
+  <div style="margin-top:6px;font-size:17px">🌧️ আজ বৃষ্টির সম্ভাবনা: <b>${BN(rainPct)}%</b></div>`;
   const dayNames=['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'];
   days.innerHTML=dates.map((date,i)=>{
    const dt=new Date(date+'T00:00:00');const v=byDay[date];
