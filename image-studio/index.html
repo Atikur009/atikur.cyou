@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Atikur Image Studio</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
+.wrap{max-width:760px;margin:auto}
+h1{font-size:26px}textarea{width:100%;box-sizing:border-box;padding:14px;font-size:17px;border-radius:14px;border:2px solid #334155;background:#1e293b;color:#fff;min-height:90px}
+select,input{padding:12px;font-size:16px;border-radius:12px;border:2px solid #334155;background:#1e293b;color:#fff}
+button{background:#16a34a;color:#fff;border:0;padding:14px 26px;font-size:18px;font-weight:800;border-radius:14px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;align-items:center}
+img{width:100%;border-radius:16px;margin-top:16px}
+a.dl{display:inline-block;background:#2563eb;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:800;margin-top:12px}
+small{color:#94a3b8}
+</style></head><body><div class="wrap">
+<h1>🎨 Atikur Image Studio</h1>
+<p><small>শুধু তোমার নিজের ব্যবহারের জন্য। সম্পূর্ণ ফ্রি, কোনো subscription নাই। Prompt ইংরেজিতে লিখলে সবচেয়ে ভালো result আসবে।</small></p>
+<textarea id="prompt" placeholder="Example: a Bangladeshi farmer spraying in a green rice field, realistic photo, morning light"></textarea>
+<div class="row">
+<select id="size">
+<option value="1024x1024">Square 1024×1024</option>
+<option value="1080x1350">Facebook 4:5 (1080×1350)</option>
+<option value="1280x720">YouTube 16:9 (1280×720)</option>
+<option value="720x1280">Reels 9:16 (720×1280)</option>
+</select>
+<select id="style">
+<option value="">কোনো style না</option>
+<option value=", photorealistic, ultra detailed, natural light">Realistic Photo</option>
+<option value=", 3d render, pixar style, vibrant colors">3D Cartoon</option>
+<option value=", digital art, poster design, bold colors">Poster Art</option>
+<option value=", anime style, colorful">Anime</option>
+</select>
+<button id="go">ছবি বানাও</button>
+</div>
+<p id="status"></p>
+<div id="out"></div>
+</div>
+<script>
+document.getElementById('go').onclick=()=>{
+ const p=document.getElementById('prompt').value.trim();
+ if(!p){alert('আগে prompt লিখো');return}
+ const[w,h]=document.getElementById('size').value.split('x');
+ const style=document.getElementById('style').value;
+ const seed=Math.floor(Math.random()*999999);
+ const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(p+style)+`?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+ const st=document.getElementById('status');st.textContent='ছবি বানানো হচ্ছে... ১০-৩০ সেকেন্ড লাগতে পারে।';
+ const img=new Image();
+ img.onload=()=>{st.textContent='হয়ে গেছে ✅';
+  document.getElementById('out').innerHTML='';
+  document.getElementById('out').appendChild(img);
+  const a=document.createElement('a');a.className='dl';a.href=url;a.download='atikur-image.jpg';a.textContent='⬇️ Download';a.target='_blank';
+  document.getElementById('out').appendChild(a);};
+ img.onerror=()=>{st.textContent='হয়নি, আবার চেষ্টা করো।'};
+ img.src=url;
+};
+</script></body></html>
