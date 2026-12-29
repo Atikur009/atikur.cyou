@@ -5,7 +5,9 @@
 <style>
 *{box-sizing:border-box;font-family:'Hind Siliguri',system-ui,sans-serif}
 body{margin:0;background:linear-gradient(180deg,#e8f6ec,#f7fbf7);color:#17301f}
-header{background:linear-gradient(145deg,#0a6b32,#084d24);color:#fff;padding:22px 18px 26px;border-radius:0 0 28px 28px;box-shadow:0 10px 24px rgba(8,77,36,.35)}
+header{position:relative;overflow:hidden;background:linear-gradient(145deg,#0a6b32,#084d24);color:#fff;padding:22px 18px 26px;border-radius:0 0 28px 28px;box-shadow:0 10px 24px rgba(8,77,36,.35);transition:background 1s}
+#sun{position:absolute;top:-34px;right:110px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#fff7c2 0,#ffd54f 45%,rgba(255,183,0,.55) 65%,rgba(255,183,0,0) 75%);pointer-events:none;animation:sunPulse 4s ease-in-out infinite}
+@keyframes sunPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 h1{margin:0;font-size:32px} .greet{font-size:20px;font-weight:700;margin-top:6px}
 .date{opacity:.92;font-size:15px;margin-top:4px}
 main{padding:16px;max-width:760px;margin:auto}
@@ -40,7 +42,7 @@ a{color:#0a6b32;font-weight:800}
 .sel{width:100%;padding:14px;font-size:18px;border:2px solid #bfe0cc;border-radius:14px;margin:6px 0;background:#fff;font-weight:700;color:#0a5a2c}
 body{padding-bottom:110px}
 </style></head><body>
-<header style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div id="sun"></div>
 <div style="text-align:left">
 <img src="logo.png?v=3" alt="ফসলের ডাক্তার" style="width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,.35)">
 <h1 style="margin:8px 0 2px">ফসলের ডাক্তার</h1>
@@ -201,9 +203,11 @@ function bnDate(d){ // revised BD calendar approx: 1 Boishakh = 14 Apr
  let diff=Math.floor((d-start)/86400000),m=0;
  while(diff>=lens[m]){diff-=lens[m];m++}
  return {day:diff+1,month:BN_M[m],year:by,season:SEASON[m]}}
+
+const SEASON_BG={"গ্রীষ্ম":"linear-gradient(145deg,#e65100,#0a6b32)","বর্ষা":"linear-gradient(145deg,#01579b,#084d24)","শরৎ":"linear-gradient(145deg,#00838f,#0a6b32)","হেমন্ত":"linear-gradient(145deg,#827717,#084d24)","শীত":"linear-gradient(145deg,#37474f,#0a5a2c)","বসন্ত":"linear-gradient(145deg,#ad1457,#0a6b32)"};
 function tick(){const d=new Date(),h=d.getHours();
  document.getElementById('greet').textContent=h<12?"শুভ সকাল":h<16?"শুভ দুপুর":h<19?"শুভ বিকেল":"শুভ সন্ধ্যা";
- const b=bnDate(d),bn=n=>String(n).replace(/\d/g,x=>"০১২৩৪৫৬৭৮৯"[x]);
+ const b=bnDate(d);document.querySelector('header').style.background=SEASON_BG[b.season];const bn=n=>String(n).replace(/\d/g,x=>"০১২৩৪৫৬৭৮৯"[x]);
  document.getElementById('date').textContent=
   `${bn(b.day)} ${b.month} ${bn(b.year)} (${b.season}) · ${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`+
   (d.getDay()===5?" · আজ জুমার দিন, সবাই নামাজ পড়ুন":"")}
