@@ -135,11 +135,6 @@ body{padding-bottom:110px}
 <button class="btn" id="fertGo">হিসাব করুন</button>
 <div id="fertOut" style="margin-top:12px;font-size:17px;line-height:1.8"></div>
 <p><small>আনুমানিক হিসাব। মাটি পরীক্ষা করে সার দিলে সবচেয়ে ভালো ফল পাবেন।</small></p></div>
-<div class="card"><h3>🧪 সারের তালিকা ও প্রয়োগের মাত্রা</h3>
-<p>বাংলাদেশের সব ধরনের সার — কোনটা কী কাজে লাগে আর কতটুকু দিতে হয়।</p>
-<input id="fertSearch" placeholder="সারের নাম খুঁজুন (যেমন: ইউরিয়া)" style="width:100%;padding:12px;font-size:17px;border:2px solid #bfe0cc;border-radius:12px;margin-bottom:10px;box-sizing:border-box">
-<div id="fertList" style="font-size:16px;line-height:1.7"></div>
-<p><small>মাত্রা আনুমানিক (প্রতি বিঘা = ৩৩ শতাংশ)। ফসল ও মাটি অনুযায়ী কমবেশি হয় — মাটি পরীক্ষা করে দিলে সবচেয়ে ভালো।</small></p></div>
 <div class="card"><h3>📅 ফসল ক্যালেন্ডার</h3>
 <p>মাস বেছে নিন, ওই মাসে কোন ফসল বোনা যায় দেখুন।</p>
 <select id="calMonth" style="width:100%;padding:12px;font-size:17px;border:2px solid #bfe0cc;border-radius:12px;margin-bottom:10px"></select>
@@ -279,9 +274,9 @@ document.getElementById('go').onclick=async()=>{
    if(days&&days<d.chemical.phi_days)h+=`<p class="warn">⚠️ ফসল তুলতে বাকি ${days} দিন, কিন্তু এই ওষুধের অপেক্ষাকাল ${d.chemical.phi_days} দিন — এখন এই ওষুধ স্প্রে করবেন না।</p>`;
   }
   h+=`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
-   <button class="btn" onclick="speakResult()">🔊 শুনুন</button>
    <button class="btn alt" onclick="shareResult()">📤 শেয়ার করুন</button></div>`;
   R.innerHTML=h;
+  if(d.fertilizer)h+=`<div style="background:#fff7e0;border-radius:14px;padding:12px;margin-top:12px"><b>🧪 সার প্রয়োগ:</b> ${d.fertilizer}</div>`;
   window._lastResult={crop,disease:d.disease,cause:d.cause||'',natural:d.natural||[],chem:d.chemical||null};
   saveHistory(crop,d.disease);
  }catch(e){document.getElementById('scanLine').style.display='none';document.getElementById('scanGlow').style.display='none';showBusy();R.innerHTML=''}
@@ -449,35 +444,5 @@ window.setCameraPhoto=function(b64){
 };
 
 
-const FERTS=[
-["ইউরিয়া","নাইট্রোজেন ৪৬%","গাছ সবুজ ও বড় করে, পাতা বাড়ায়","ধান বিঘায় ২৫-৩০ কেজি, ৩ কিস্তিতে; সবজি ২০-৩০ কেজি"],
-["টিএসপি (TSP)","ফসফরাস ৪৬%","শিকড় ও ফুল-ফল বাড়ায়","বিঘায় ১০-১৫ কেজি, জমি তৈরির সময়"],
-["এমওপি / পটাশ (MOP)","পটাশিয়াম ৬০%","ফল মোটা করে, রোগ প্রতিরোধ বাড়ায়","বিঘায় ১০-১৫ কেজি"],
-["ডিএপি (DAP)","নাইট্রোজেন ১৮% + ফসফরাস ৪৬%","শিকড় ও গাছ দুটোই বাড়ায়","বিঘায় ১৫-২০ কেজি, বপনের সময়"],
-["জিপসাম","সালফার ১৮% + ক্যালসিয়াম","পাতা হলুদ হওয়া রোধ করে, তেলবীজে জরুরি","বিঘায় ৮-১০ কেজি"],
-["দস্তা / জিংক সালফেট","জিংক ৩৬%","ধান খাটো ও পাতায় বাদামি দাগ রোধ করে","বিঘায় ১-১.৫ কেজি, ২-৩ বছরে একবার"],
-["বোরন / বোরাক্স","বোরন ১১%","ফুল ঝরা ও ফল ফাটা রোধ করে","বিঘায় ১ কেজি; স্প্রে লিটারে ১-২ গ্রাম"],
-["ম্যাগনেসিয়াম সালফেট","ম্যাগনেসিয়াম + সালফার","পাতা সবুজ রাখে","বিঘায় ৫-৮ কেজি"],
-["অ্যামোনিয়াম সালফেট","নাইট্রোজেন ২১% + সালফার","ইউরিয়ার বিকল্প, সালফারও পাওয়া যায়","বিঘায় ৩০-৪০ কেজি"],
-["এসএসপি (SSP)","ফসফরাস ১৬% + সালফার","টিএসপির বিকল্প","বিঘায় ২৫-৩০ কেজি"],
-["এনপিকে মিশ্র সার","নাইট্রোজেন+ফসফরাস+পটাশ একসাথে","এক সারেই তিন পুষ্টি","বিঘায় ২০-২৫ কেজি"],
-["গোবর সার","জৈব","মাটি নরম ও উর্বর করে","বিঘায় ৫০০-১০০০ কেজি"],
-["কম্পোস্ট সার","জৈব","মাটির শক্তি বাড়ায়","বিঘায় ৪০০-৮০০ কেজি"],
-["খৈল (সরিষা/তিল)","জৈব নাইট্রোজেন","সবজি ও ফলগাছে ভালো","বিঘায় ৫০-১০০ কেজি, পচিয়ে"],
-["ছাই","পটাশিয়াম","পটাশের ঘাটতি পূরণ করে","বিঘায় ৫০-১০০ কেজি"],
-["চুন","ক্যালসিয়াম","অম্ল মাটি ঠিক করে","বিঘায় ৫০-১০০ কেজি, মাটি পরীক্ষা করে"],
-["সবুজ সার (ধইঞ্চা)","জৈব নাইট্রোজেন","ধান লাগানোর আগে মাটি উর্বর করে","বিঘায় বীজ ৫-৭ কেজি"],
-["ইউরিয়া সুপার গ্রানুল (USG)","নাইট্রোজেন","ধানে কম সারে বেশি ফল","বিঘায় ১০-১২ কেজি, গুটি পুঁতে"],
-["তরল সার / ফলিয়ার","পাতায় স্প্রে","দ্রুত ঘাটতি পূরণ করে","লিটারে ২-৩ মিলি স্প্রে"],
-["ভার্মি কম্পোস্ট","জৈব (কেঁচো সার)","সবজি ও ফলে সেরা জৈব সার","বিঘায় ২০০-৪০০ কেজি"]
-];
-function renderFerts(q){
- const list=FERTS.filter(f=>!q||f.join(' ').includes(q));
- document.getElementById('fertList').innerHTML=list.length?list.map(f=>
- `<div style="border-top:1px solid #e2efe6;padding:10px 0"><b style="font-size:17px;color:#0a6b32">${f[0]}</b> <small>(${f[1]})</small><br>কাজ: ${f[2]}<br><b>মাত্রা:</b> ${f[3]}</div>`).join('')
- :'<p>পাওয়া যায়নি।</p>';
-}
-renderFerts('');
-document.getElementById('fertSearch').oninput=e=>renderFerts(e.target.value.trim());
 
 </script></body></html>
