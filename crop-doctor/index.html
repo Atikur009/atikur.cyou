@@ -71,8 +71,7 @@ body{padding-bottom:110px}
 <p>রোগা পাতার পরিষ্কার ছবি দিন। ফসল তুলতে আর কতদিন বাকি, লিখুন।</p>
 <input type="number" id="days" placeholder="ফসল তুলতে বাকি দিন (যেমন 14)">
 <div style="display:flex;gap:10px;flex-wrap:wrap">
-<button type="button" class="btn" style="flex:1" onclick="openCam()">📷 ছবি তুলুন</button>
-<label class="btn alt" style="flex:1;text-align:center">🖼️ গ্যালারি থেকে দিন
+<label class="btn" style="flex:1;text-align:center">📷 ছবি দিন (গ্যালারি থেকে)
 <input type="file" id="photo" accept="image/*" class="hidden"></label>
 </div>
 <div id="scanWrap" style="position:relative;display:none">
@@ -266,6 +265,7 @@ document.getElementById('go').onclick=async()=>{
   }else{
    h+=`<button class="btn alt" onclick="document.getElementById('chem').classList.remove('hidden');this.remove()">প্রাকৃতিক উপায়ে কাজ হয়নি</button>
    <div id="chem" class="hidden"><h4>🧪 রাসায়নিক উপায়</h4>
+   ${d.chemical.use?`<p style="background:#eaf7ee;border-radius:12px;padding:10px 12px"><b>💊 এই ওষুধের কাজ:</b> ${d.chemical.use}</p>`:''}
    <p><b>মূল উপাদান:</b> ${d.chemical.active}<br><b>বাজারের নাম:</b> ${d.chemical.brands}<br>
    <b>মাত্রা:</b> ${d.chemical.dose}<br><b>অপেক্ষাকাল:</b> ফসল তোলার অন্তত ${d.chemical.phi_days} দিন আগে শেষ স্প্রে</p>
    <h4>আসল প্যাকেটের ছবি — দোকানে মিলিয়ে কিনুন</h4>${medPhotos(d.chemical.active,d.chemical.brands)}
