@@ -204,7 +204,7 @@ function bnDate(d){ // revised BD calendar approx: 1 Boishakh = 14 Apr
  while(diff>=lens[m]){diff-=lens[m];m++}
  return {day:diff+1,month:BN_M[m],year:by,season:SEASON[m]}}
 
-const SEASON_BG={"গ্রীষ্ম":"linear-gradient(145deg,#e65100,#0a6b32)","বর্ষা":"linear-gradient(145deg,#01579b,#084d24)","শরৎ":"linear-gradient(145deg,#00838f,#0a6b32)","হেমন্ত":"linear-gradient(145deg,#827717,#084d24)","শীত":"linear-gradient(145deg,#37474f,#0a5a2c)","বসন্ত":"linear-gradient(145deg,#ad1457,#0a6b32)"};
+const SEASON_BG={"গ্রীষ্ম":"linear-gradient(rgba(8,60,30,.55),rgba(8,60,30,.75)),url(seasons/harvest.jpg) center/cover","বর্ষা":"linear-gradient(rgba(4,50,40,.55),rgba(4,50,40,.75)),url(seasons/monsoon.jpg) center/cover","শরৎ":"linear-gradient(rgba(8,60,30,.5),rgba(8,60,30,.72)),url(seasons/monsoon.jpg) center/cover","হেমন্ত":"linear-gradient(rgba(70,45,5,.5),rgba(8,60,30,.72)),url(seasons/harvest.jpg) center/cover","শীত":"linear-gradient(rgba(8,55,28,.5),rgba(8,55,28,.72)),url(seasons/winter.jpg) center/cover","বসন্ত":"linear-gradient(rgba(60,20,50,.45),rgba(8,60,30,.7)),url(seasons/spring.jpg) center/cover"};
 function tick(){const d=new Date(),h=d.getHours();
  document.getElementById('greet').textContent=h<12?"শুভ সকাল":h<16?"শুভ দুপুর":h<19?"শুভ বিকেল":"শুভ সন্ধ্যা";
  const b=bnDate(d);document.querySelector('header').style.background=SEASON_BG[b.season];const wc=document.getElementById('weather');if(wc)wc.style.background=SEASON_BG[b.season];const bn=n=>String(n).replace(/\d/g,x=>"০১২৩৪৫৬৭৮৯"[x]);
