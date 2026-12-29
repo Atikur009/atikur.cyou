@@ -207,7 +207,7 @@ function bnDate(d){ // revised BD calendar approx: 1 Boishakh = 14 Apr
 const SEASON_BG={"গ্রীষ্ম":"linear-gradient(145deg,#e65100,#0a6b32)","বর্ষা":"linear-gradient(145deg,#01579b,#084d24)","শরৎ":"linear-gradient(145deg,#00838f,#0a6b32)","হেমন্ত":"linear-gradient(145deg,#827717,#084d24)","শীত":"linear-gradient(145deg,#37474f,#0a5a2c)","বসন্ত":"linear-gradient(145deg,#ad1457,#0a6b32)"};
 function tick(){const d=new Date(),h=d.getHours();
  document.getElementById('greet').textContent=h<12?"শুভ সকাল":h<16?"শুভ দুপুর":h<19?"শুভ বিকেল":"শুভ সন্ধ্যা";
- const b=bnDate(d);document.querySelector('header').style.background=SEASON_BG[b.season];const bn=n=>String(n).replace(/\d/g,x=>"০১২৩৪৫৬৭৮৯"[x]);
+ const b=bnDate(d);document.querySelector('header').style.background=SEASON_BG[b.season];const wc=document.getElementById('weather');if(wc)wc.style.background=SEASON_BG[b.season];const bn=n=>String(n).replace(/\d/g,x=>"০১২৩৪৫৬৭৮৯"[x]);
  document.getElementById('date').textContent=
   `${bn(b.day)} ${b.month} ${bn(b.year)} (${b.season}) · ${d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`+
   (d.getDay()===5?" · আজ জুমার দিন, সবাই নামাজ পড়ুন":"")}
